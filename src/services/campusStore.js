@@ -4,6 +4,7 @@ import { createWorkflow } from './ticketWorkflow.js'
 const ADMIN_ACTIONS = new Set([
   'saveLocation',
   'setLocationActive',
+  'deleteLocation',
   'saveCategory',
   'setCategoryActive',
   'savePersonnel',
@@ -147,10 +148,13 @@ export async function submitCampusAction(name, actor, args) {
   })
   if (error) {
     const conflict = error.message?.includes('CAMPUSTA_CONFLICT') || error.code === 'P0001'
+    const staleFunction = error.message?.includes('DELETE requires a WHERE clause')
     throw new Error(
       conflict
         ? 'Another reviewer changed the data. Refresh and try again.'
-        : `Supabase: ${error.message}`,
+        : staleFunction
+          ? 'The database still has the old save function. Run supabase/fix-save-state.sql in the Supabase SQL Editor, then try again.'
+          : `Supabase: ${error.message}`,
     )
   }
   return response

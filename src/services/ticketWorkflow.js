@@ -515,6 +515,21 @@ return { getState: () => state,
     })
   },
 
+  async deleteLocation(id) {
+    const target = state.locations.find((l) => l.id === id)
+    if (!target) throw new Error('Location not found.')
+    const references = state.tickets.filter((t) => t.locationId === id).length
+    if (references) {
+      throw new Error(
+        `${references} ticket(s) still reference this location, so it cannot be deleted. Deactivate it instead.`,
+      )
+    }
+    return commit((draft) => {
+      draft.locations = draft.locations.filter((l) => l.id !== id)
+      return { id }
+    })
+  },
+
   // ---------- Categories ----------
   async saveCategory({ id, name, description, responsibleDepartment, active = true }) {
     if (!name?.trim() || !description?.trim() || !responsibleDepartment?.trim()) {

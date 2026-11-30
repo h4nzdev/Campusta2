@@ -5,7 +5,39 @@
 
 export const REPORT_PATH = '/app/report'
 
-export function buildScanUrl(code, origin = window.location.origin) {
+// Public URL of the deployed app, e.g. https://campusta2.vercel.app.
+// Printed stickers must encode a host a phone can reach, so a QR generated while
+// developing on localhost uses this value instead of window.location.origin.
+const CONFIGURED_APP_URL = String(import.meta.env.VITE_APP_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '')
+
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'])
+
+/** True when the URL points at this machine, which a separate phone cannot open. */
+export function isLocalOrigin(value) {
+  try {
+    return LOCAL_HOSTNAMES.has(new URL(value).hostname)
+  } catch {
+    return false
+  }
+}
+
+/** The public app URL configured for QR links, without a trailing slash. */
+export function getConfiguredAppUrl() {
+  return CONFIGURED_APP_URL
+}
+
+/**
+ * Origin a QR code should point at. A real deployment origin always wins;
+ * a localhost dev origin falls back to the configured public URL.
+ */
+export function getAppOrigin(fallback = window.location.origin) {
+  if (CONFIGURED_APP_URL && isLocalOrigin(fallback)) return CONFIGURED_APP_URL
+  return fallback
+}
+
+export function buildScanUrl(code, origin = getAppOrigin()) {
   return `${origin}${REPORT_PATH}?location=${encodeURIComponent(code)}`
 }
 
@@ -28,7 +60,10 @@ export function resolveLocationInput(raw, { origin, locations = [] }) {
     } catch {
       return { status: 'invalid', code: null, location: null, message: 'That link is not a valid URL.' }
     }
-    if (origin && url.origin !== origin) {
+    // A sticker printed from the deployed site carries that URL, so accept the
+    // configured public origin as well as the origin the app is running on.
+    const allowedOrigins = new Set([origin, CONFIGURED_APP_URL].filter(Boolean))
+    if (allowedOrigins.size > 0 && !allowedOrigins.has(url.origin)) {
       return {
         status: 'external',
         code: null,

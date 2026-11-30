@@ -20,6 +20,14 @@ VITE_SUPABASE_ANON_KEY=<publishable key>
 
 Both values are public and are sent to the browser by Vite. Never put the secret/service_role key here — the app does not use it.
 
+Add the deployed site URL too. Location QR codes encode it, so a QR generated while running on `127.0.0.1` still opens on a phone:
+
+```
+VITE_APP_URL=https://campusta2.vercel.app
+```
+
+Leave it out and QR links fall back to `window.location.origin`, which on localhost produces a link no phone can open. When the app is served from a real host, that host is used regardless.
+
 Optional: load the sample walkthrough tickets, locations and categories with `npm run db:seed`. The running app never creates sample records on its own.
 
 ## Sign-in credentials
@@ -64,7 +72,9 @@ Caveat: this app has no server of its own, so the code is generated in Postgres 
 ## How data is stored
 Each entity has its own Supabase table; `campusta_settings` holds preferences, the ticket counter and a revision. The browser reads the whole state through `campusta_load_state()`, applies the workflow in JavaScript, then writes it back through `campusta_save_state()`. That function runs in one Postgres transaction (delete/reinsert per table) and rejects the save if another reviewer wrote in between, so stale saves fail and the UI asks the reviewer to refresh.
 
-The state functions are `security definer` and callable with the publishable key; tables themselves are not exposed to it, and RLS stays enabled. Passwords never leave the database: `campusta_sign_in()` compares the submitted password against a bcrypt hash in `campusta_credentials`, and the browser only receives the matching user record.
+The state functions are `security definer` and callable with the publishable key; tables themselves are not exposed to it, and RLS stays enabled.
+
+If any save fails with `DELETE requires a WHERE clause`, Supabase is still running an older copy of `campusta_save_state()` — the version whose deletes had no `WHERE`. Run [`supabase/fix-save-state.sql`](supabase/fix-save-state.sql) in the SQL Editor; it replaces only that function and bumps nothing else. Passwords never leave the database: `campusta_sign_in()` compares the submitted password against a bcrypt hash in `campusta_credentials`, and the browser only receives the matching user record.
 
 That function is the only gate on sign-in, so anyone holding the publishable key could call it with guessed passwords — this is a fictional prototype dataset, not a system for real credentials or records.
 

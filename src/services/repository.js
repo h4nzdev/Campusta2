@@ -24,7 +24,7 @@ export const repository = {
   register:(payload)=>registerAccount(payload),
 }
 let queue = Promise.resolve()
-for(const name of ['submitReport','reviewTicket','assignTicket','returnForWork','closeTicket','updatePriority','startWork','addWorkNote','submitResolution','saveLocation','setLocationActive','saveCategory','setCategoryActive','savePersonnel','markNotificationRead','markAllNotificationsRead','updateSettings']) {
+for(const name of ['submitReport','reviewTicket','assignTicket','returnForWork','closeTicket','updatePriority','startWork','addWorkNote','submitResolution','saveLocation','setLocationActive','deleteLocation','saveCategory','setCategoryActive','savePersonnel','markNotificationRead','markAllNotificationsRead','updateSettings']) {
   repository[name]=(...args)=>{
     const actor=userId
     const action=queue.then(async()=>{

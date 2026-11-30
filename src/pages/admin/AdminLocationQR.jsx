@@ -17,7 +17,7 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatusBadge } from '../../components/ui/Badge'
 import { NoResultsIllustration, BrandMark } from '../../components/illustrations/Illustrations'
-import { buildScanUrl } from '../../features/qr/qr'
+import { buildScanUrl, isLocalOrigin } from '../../features/qr/qr'
 import { downloadDataUrl, timeAgo } from '../../lib/format'
 
 export function AdminLocationQR() {
@@ -27,10 +27,8 @@ export function AdminLocationQR() {
   const [dataUrl, setDataUrl] = useState('')
   const [error, setError] = useState('')
 
-  const scanUrl = useMemo(
-    () => (location ? buildScanUrl(location.code, window.location.origin) : ''),
-    [location],
-  )
+  const scanUrl = useMemo(() => (location ? buildScanUrl(location.code) : ''), [location])
+  const localLink = scanUrl ? isLocalOrigin(scanUrl) : false
 
   useEffect(() => {
     let active = true
@@ -174,18 +172,21 @@ export function AdminLocationQR() {
 
         <div className="stack-md no-print">
           <Card>
-            <CardHeader title="Encoded link" description="Generated from the current deployment origin." />
+            <CardHeader title="Encoded link" description="Generated from the public app URL so a phone can open it." />
             <CardBody className="stack-sm">
               <code className="small wrap-anywhere" style={{ background: 'var(--soft-blue)', padding: 10, borderRadius: 8 }}>
                 {scanUrl}
               </code>
-              <div className="callout">
-                <Info size={17} aria-hidden="true" />
-                <span>
-                  A localhost link cannot be opened from a separate phone. Deploy or expose the demo on
-                  a reachable host before scanning printed stickers.
-                </span>
-              </div>
+              {localLink ? (
+                <div className="callout warning">
+                  <Info size={17} aria-hidden="true" />
+                  <span>
+                    This is a localhost link, which a separate phone cannot open. Set
+                    <code> VITE_APP_URL</code> in <code>.env</code> to your deployed site (for example
+                    <code> https://campusta2.vercel.app</code>) and restart the dev server.
+                  </span>
+                </div>
+              ) : null}
               <a href={scanUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
                 <ExternalLink size={15} aria-hidden="true" />
                 Test this link

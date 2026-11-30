@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pencil, Plus, QrCode, Search } from 'lucide-react'
+import { Pencil, Plus, QrCode, Search, Trash2 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SearchInput, Field, Input, Select, Textarea } from '../../components/ui/Field'
@@ -30,6 +30,7 @@ export function AdminLocations() {
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const filtered = state.locations
     .filter((location) =>
@@ -41,6 +42,9 @@ export function AdminLocations() {
 
   const openTicketsFor = (locationId) =>
     state.tickets.filter((ticket) => ticket.locationId === locationId && ticket.status !== 'Closed').length
+
+  const ticketsFor = (locationId) =>
+    state.tickets.filter((ticket) => ticket.locationId === locationId).length
 
   const openCreate = () => {
     setForm({ ...EMPTY_FORM, code: 'USPF-' })
@@ -98,6 +102,13 @@ export function AdminLocations() {
       () => repo.setLocationActive(target.id, !target.active),
       target.active ? `${target.facilityName} deactivated.` : `${target.facilityName} activated.`,
     )
+  }
+
+  const deleteLocation = async () => {
+    if (!deleteTarget) return
+    const target = deleteTarget
+    setDeleteTarget(null)
+    await run(() => repo.deleteLocation(target.id), `${target.facilityName} deleted.`)
   }
 
   return (
@@ -198,6 +209,15 @@ export function AdminLocations() {
                             >
                               {location.active ? 'Deactivate' : 'Activate'}
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setDeleteTarget(location)}
+                              aria-label={`Delete ${location.facilityName}`}
+                            >
+                              <Trash2 size={15} aria-hidden="true" />
+                              Delete
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -244,6 +264,10 @@ export function AdminLocations() {
                     >
                       {location.active ? 'Deactivate' : 'Activate'}
                     </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(location)}>
+                      <Trash2 size={15} aria-hidden="true" />
+                      Delete
+                    </Button>
                   </div>
                 </div>
               )
@@ -276,8 +300,8 @@ export function AdminLocations() {
           <h3>Printable signage</h3>
           <p className="small muted">
             Open a location&apos;s QR page to preview, download a PNG or print a signage sheet with
-            scanning instructions. The QR encodes the current app origin, so deploy before printing
-            stickers for phones.
+            scanning instructions. The QR encodes the public app URL from <code>VITE_APP_URL</code>
+            (or the current origin when that is already deployed), so stickers open on a phone.
           </p>
         </div>
       </div>
@@ -357,6 +381,28 @@ export function AdminLocations() {
             will refuse deactivation until they are closed.
           </div>
         ) : null}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={`Delete ${deleteTarget?.facilityName}?`}
+        description="The location and its QR link are removed permanently. This cannot be undone."
+        confirmLabel="Delete location"
+        tone="danger"
+        onConfirm={deleteLocation}
+        onCancel={() => setDeleteTarget(null)}
+      >
+        {deleteTarget && ticketsFor(deleteTarget.id) > 0 ? (
+          <div className="callout warning" role="alert">
+            {ticketsFor(deleteTarget.id)} ticket(s) reference this location, so the database will
+            refuse the delete. Deactivate the location instead.
+          </div>
+        ) : (
+          <div className="callout">
+            Printed stickers for {deleteTarget?.code} will stop working. Deactivate the location if
+            you only want to stop new reports.
+          </div>
+        )}
       </ConfirmDialog>
     </div>
   )
