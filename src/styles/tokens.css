@@ -1,0 +1,66 @@
+/* CAMPUSTA design tokens */
+:root {
+  /* Brand */
+  --blue: #2458c6;
+  --blue-strong: #1c46a3;
+  --navy: #142b55;
+  --soft-blue: #edf3ff;
+  --sky: #d7e6ff;
+  --yellow: #f5c542;
+  --pale-yellow: #fff2c9;
+  --white: #ffffff;
+  --muted: #52647d;
+  --border: #d6e1f0;
+
+  /* Semantic */
+  --success: #1f7a5c;
+  --success-bg: #e3f5ee;
+  --warning: #8a5b00;
+  --warning-bg: #fff2c9;
+  --danger: #b3261e;
+  --danger-bg: #fdeae8;
+  --info: #1d4ed8;
+  --info-bg: #e7eeff;
+  --neutral-bg: #eef2f8;
+
+  /* Type */
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 1.875rem;
+  --fs-3xl: 2.5rem;
+
+  /* Spacing (8px scale) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* Radii + elevation */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(20, 43, 85, 0.06), 0 4px 12px rgba(20, 43, 85, 0.04);
+  --shadow-md: 0 8px 24px rgba(20, 43, 85, 0.09);
+  --shadow-lg: 0 18px 48px rgba(20, 43, 85, 0.16);
+  --ring: 0 0 0 3px rgba(36, 88, 198, 0.28);
+  --sidebar-w: 264px;
+  --topbar-h: 68px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-scale: 0;
+  }
+}
