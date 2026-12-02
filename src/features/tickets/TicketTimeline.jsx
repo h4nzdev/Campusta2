@@ -50,7 +50,7 @@ export function TicketTimeline({ ticketId }) {
               ) : null}
             </div>
             <div className="timeline-meta">
-              <span>{actor?.name ?? 'Demo user'}</span>
+              <span>{actor?.name ?? 'CAMPUSTA'}</span>
               <span aria-hidden="true">·</span>
               <time dateTime={update.createdAt}>{formatDateTime(update.createdAt)}</time>
             </div>

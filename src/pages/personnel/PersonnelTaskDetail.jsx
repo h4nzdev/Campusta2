@@ -52,7 +52,7 @@ export function PersonnelTaskDetail() {
         <EmptyState
           illustration={<NoResultsIllustration />}
           title="Task not found"
-          description="This demo task does not exist. It may have been removed by a data reset."
+          description="This task does not exist. It may have been removed."
           action={
             <Link to="/personnel/tasks" className="btn btn-primary">
               Back to my tasks
@@ -70,7 +70,7 @@ export function PersonnelTaskDetail() {
         <EmptyState
           illustration={<EmptyTasksIllustration />}
           title="This task is not assigned to you"
-          description="Personnel only see work assigned to their own demo account."
+          description="Personnel only see work assigned to their own account."
           action={
             <Link to="/personnel/tasks" className="btn btn-primary">
               Back to my tasks

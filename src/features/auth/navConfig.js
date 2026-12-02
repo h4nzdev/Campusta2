@@ -86,5 +86,3 @@ export function bottomNavForRole(role) {
     { to: '/app/reports', label: 'Reports', icon: ClipboardList },
   ]
 }
-
-export const DEMO_ACCOUNT_IDS = ['u-student', 'u-faculty', 'u-personnel', 'u-admin']

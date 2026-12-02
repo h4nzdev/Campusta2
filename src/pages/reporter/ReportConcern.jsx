@@ -105,7 +105,7 @@ export function ReportConcern() {
               <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Concern received</h1>
               <p className="muted" style={{ maxWidth: '52ch' }}>
                 Your ticket <strong className="mono">{createdTicket.ticketNumber}</strong> was added to
-                the demo queue. An administrator will review and assign it next.
+                the shared queue. An administrator will review and assign it next.
               </p>
               <dl className="review-list" style={{ width: '100%', textAlign: 'left' }}>
                 <div>
@@ -356,7 +356,7 @@ export function ReportConcern() {
                 <div className="callout">
                   <MapPin size={17} aria-hidden="true" />
                   <span>
-                    Submitting creates a demo ticket in the shared queue. The reporter sees it in My
+                    Submitting creates a ticket in the shared queue. The reporter sees it in My
                     Reports immediately.
                   </span>
                 </div>
@@ -395,7 +395,7 @@ export function ReportConcern() {
           <div className="callout warning">
             <MapPin size={17} aria-hidden="true" />
             <div>
-              <strong>Demo data only.</strong> Do not include real personal information, phone numbers
+              <strong>Prototype only.</strong> Do not include real personal information, phone numbers
               or photos of people.
             </div>
           </div>

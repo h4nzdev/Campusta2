@@ -6,11 +6,43 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#f4f7fc",
   "theme_color": "#2458c6",
   "lang": "en",
+  "dir": "ltr",
   "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Scan a QR code",
+      "short_name": "Scan",
+      "description": "Scan a room QR code and start a report.",
+      "url": "/app/scan"
+    },
+    {
+      "name": "Report a concern",
+      "short_name": "Report",
+      "description": "File a new campus concern.",
+      "url": "/app/report"
+    },
+    {
+      "name": "My reports",
+      "short_name": "Reports",
+      "description": "Follow the concerns you submitted.",
+      "url": "/app/reports"
+    },
+    {
+      "name": "Notifications",
+      "short_name": "Alerts",
+      "description": "See updates on your reports.",
+      "url": "/app/notifications"
+    }
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",

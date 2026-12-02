@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import QRCode from 'qrcode'
 import gsap from 'gsap'
 import {
   AlertTriangle,
@@ -15,10 +14,10 @@ import {
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { PageHeader } from '../../components/ui/PageHeader'
-import { Card, CardHeader, CardBody } from '../../components/ui/Card'
+import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Field, Select } from '../../components/ui/Field'
-import { buildScanUrl, resolveLocationInput } from '../../features/qr/qr'
+import { resolveLocationInput } from '../../features/qr/qr'
 import { CameraUnavailableIllustration } from '../../components/illustrations/Illustrations'
 import { prefersReducedMotion } from '../../lib/motion'
 import { formatDateTime } from '../../lib/format'
@@ -45,31 +44,12 @@ export function Scan() {
   const [rawInput, setRawInput] = useState('')
   const [manualId, setManualId] = useState('')
   const [result, setResult] = useState(null)
-  const [samples, setSamples] = useState({})
   const [starting, setStarting] = useState(false)
   const scannerRef = useRef(null)
   const checkRef = useRef(null)
   const resultRef = useRef(null)
 
   const activeLocations = state.locations.filter((location) => location.active)
-
-  useEffect(() => {
-    let active = true
-    Promise.all(
-      activeLocations.map(async (location) => [
-        location.id,
-        await QRCode.toDataURL(buildScanUrl(location.code), { margin: 1, width: 160 }),
-      ]),
-    )
-      .then((entries) => {
-        if (active) setSamples(Object.fromEntries(entries))
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.locations])
 
   const stopCamera = useCallback(async () => {
     const scanner = scannerRef.current
@@ -92,9 +72,11 @@ export function Scan() {
         locations: state.locations,
       })
       setResult(resolved)
-      setTab('paste')
-      setRawInput(decodedText)
-      if (resolved.status !== 'ok') {
+      if (resolved.status === 'ok') {
+        setTab('paste')
+        setRawInput(decodedText)
+      } else {
+        // A code that is not active (or not a CAMPUSTA location) is never accepted.
         notify(resolved.message, 'error')
       }
       stopCamera()
@@ -184,17 +166,6 @@ export function Scan() {
         locations: state.locations,
       }),
     )
-  }
-
-  const chooseSample = (location) => {
-    setResult(
-      resolveLocationInput(location.code, {
-        origin: window.location.origin,
-        locations: state.locations,
-      }),
-    )
-    setTab('paste')
-    setRawInput(buildScanUrl(location.code))
   }
 
   const continueToReport = () => {
@@ -313,7 +284,7 @@ export function Scan() {
                     <Field
                       label="Campus location"
                       htmlFor="scan-location"
-                      hint="All active demo locations are listed with their building and room."
+                      hint="All active campus locations are listed with their building and room."
                     >
                       <Select
                         id="scan-location"
@@ -374,40 +345,11 @@ export function Scan() {
         </div>
 
         <div className="stack-md">
-          <Card>
-            <CardHeader
-              title="Sample QR codes"
-              description="No camera? Pick a sample location to continue the workflow."
-            />
-            <CardBody>
-              <div className="sample-qr-list">
-                {activeLocations.map((location) => (
-                  <button
-                    key={location.id}
-                    type="button"
-                    className="sample-qr"
-                    onClick={() => chooseSample(location)}
-                  >
-                    {samples[location.id] ? (
-                      <img src={samples[location.id]} alt="" aria-hidden="true" />
-                    ) : (
-                      <span className="skeleton" style={{ width: 40, height: 40 }} />
-                    )}
-                    <span>
-                      <span style={{ display: 'block' }}>{location.facilityName}</span>
-                      <span className="xs muted mono">{location.code}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </CardBody>
-          </Card>
-
           <div className="callout">
             <ScanLine size={17} aria-hidden="true" />
             <div>
-              <strong>Demo tip.</strong> Signed in as {currentUser?.name}. Continue to the report form
-              to submit this location as a concern, then follow it in My Reports.
+              Signed in as {currentUser?.name}. Continue to the report form to submit this location
+              as a concern, then follow it in My Reports.
             </div>
           </div>
 

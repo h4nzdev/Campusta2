@@ -67,7 +67,7 @@ export function PersonnelDashboard() {
               label="Resolved / closed"
               value={resolved.length}
               icon={<CircleCheckBig size={18} />}
-              note="Completed demo tasks"
+              note="Completed tasks"
               tone="yellow"
             />
             <StatCard

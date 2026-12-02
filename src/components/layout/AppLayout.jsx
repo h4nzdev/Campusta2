@@ -42,7 +42,7 @@ function SidebarContent({ role, items, unreadCount, currentUser, onNavigate }) {
 
   const handleSignOut = async () => {
     await signOut()
-    notify('Signed out of the demo session.', 'info')
+    notify('Signed out.', 'info')
     navigate('/')
   }
 
@@ -56,7 +56,8 @@ function SidebarContent({ role, items, unreadCount, currentUser, onNavigate }) {
         </span>
       </Link>
       <span className="sidebar-role">
-        Demo role: {ROLE_LABELS[role]}
+        {role === 'admin' ? 'Demo role: ' : 'Role: '}
+        {ROLE_LABELS[role]}
       </span>
       <NavList items={items} unreadCount={unreadCount} onNavigate={onNavigate} />
       <div className="sidebar-foot">
@@ -64,7 +65,10 @@ function SidebarContent({ role, items, unreadCount, currentUser, onNavigate }) {
           <Avatar user={currentUser} size="sm" />
           <div style={{ minWidth: 0 }}>
             <div className="sidebar-user-name">{currentUser?.name}</div>
-            <div className="sidebar-user-role">{ROLE_LABELS[role]} · demo</div>
+            <div className="sidebar-user-role">
+              {ROLE_LABELS[role]}
+              {role === 'admin' ? ' · demo' : ''}
+            </div>
           </div>
         </div>
         <button type="button" className="btn btn-sm btn-block" onClick={handleSignOut}>
@@ -152,7 +156,7 @@ export function AppLayout() {
             >
               <Settings size={18} />
             </Link>
-            <Link to={`${ROLE_HOME[role]}/settings`} className="user-menu" aria-label="Open demo profile">
+            <Link to={`${ROLE_HOME[role]}/settings`} className="user-menu" aria-label="Open profile">
               <Avatar user={currentUser} size="sm" />
               <span className="user-menu-text">
                 <span className="small strong" style={{ display: 'block', color: 'var(--navy)' }}>

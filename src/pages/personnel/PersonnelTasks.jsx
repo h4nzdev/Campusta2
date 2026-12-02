@@ -42,7 +42,7 @@ export function PersonnelTasks() {
     <div className="stack-md">
       <PageHeader
         title="My assigned tasks"
-        description="Only tickets assigned to your demo personnel account appear here."
+        description="Only tickets assigned to your account appear here."
       />
 
       <div className="filter-bar">

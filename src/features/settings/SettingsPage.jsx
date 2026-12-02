@@ -28,7 +28,7 @@ export function SettingsPage() {
       <div className="settings-grid">
         <div className="stack-md">
           <Card>
-            <CardHeader title="Demo profile" description="This identity is fictional and stored in the demo database." />
+            <CardHeader title="Profile" description="Your CAMPUSTA identity and contact details." />
             <CardBody>
               <div className="profile-head">
                 <Avatar user={currentUser} size="lg" />
@@ -38,7 +38,7 @@ export function SettingsPage() {
                     {ROLE_LABELS[currentUser?.role]} · {currentUser?.courseOrDepartment}
                   </p>
                   <span className="badge badge-yellow" style={{ marginTop: 6 }}>
-                    Demo account
+                    {ROLE_LABELS[currentUser?.role]} account
                   </span>
                 </div>
               </div>
@@ -112,7 +112,7 @@ export function SettingsPage() {
                   <span className="small strong" style={{ display: 'block' }}>
                     In-app notifications
                   </span>
-                  <span className="xs muted">Receive demo notifications when tickets change.</span>
+                  <span className="xs muted">Receive notifications when tickets change.</span>
                 </span>
               </label>
             </CardBody>
@@ -124,8 +124,8 @@ export function SettingsPage() {
             <CardHeader title="Session" />
             <CardBody className="stack-sm">
               <p className="small muted">
-                Signed in as a demo {ROLE_LABELS[currentUser?.role]}. No real password or school
-                credential is collected.
+                Signed in as a {ROLE_LABELS[currentUser?.role]}. Your password is never stored by
+                the app.
               </p>
               <Button variant="secondary" onClick={handleSignOut}>
                 <LogOut size={16} aria-hidden="true" />
@@ -137,7 +137,7 @@ export function SettingsPage() {
           <div className="callout warning">
             <AlertTriangle size={18} aria-hidden="true" />
             <div>
-              <strong>Prototype only.</strong> Do not enter real personal data. This demo is not an
+              <strong>Prototype only.</strong> Do not enter real personal data. CAMPUSTA is not an
               official USPF system.
             </div>
           </div>

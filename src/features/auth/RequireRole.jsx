@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useApp } from '../../context/AppContext'
 
-/** Demo-only route guard. Not real security. */
+/** Client-side route guard. Not real security. */
 export function RequireRole({ roles, children }) {
   const { currentUser } = useApp()
   const location = useLocation()

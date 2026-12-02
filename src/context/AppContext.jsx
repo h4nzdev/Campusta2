@@ -1,5 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { repository } from '../services/repository'
+import { ROLE_HOME } from '../lib/format'
+import {
+  deviceNotificationsGranted,
+  showDeviceNotification,
+} from '../features/pwa/deviceNotifications'
 const getErrorMessage = error => error?.message || 'Request failed.'
 
 const AppContext = createContext(null)
@@ -38,6 +43,34 @@ function ConnectedProvider({ children }) {
   const currentUser = sessionUserId
     ? state.users.find((u) => u.id === sessionUserId) ?? null
     : null
+
+  // Background alerts: when realtime sync brings in a new notification for the signed-in
+  // user while the app is not in front of them, mirror it as a system notification.
+  const seenNotifications = useRef({ userId: null, ids: new Set() })
+  useEffect(() => {
+    if (!currentUser) {
+      seenNotifications.current = { userId: null, ids: new Set() }
+      return
+    }
+    const mine = state.notifications.filter((n) => n.recipientId === currentUser.id)
+    const ids = new Set(mine.map((n) => n.id))
+    const seen = seenNotifications.current
+    const fresh =
+      seen.userId === currentUser.id
+        ? mine.filter((notification) => !seen.ids.has(notification.id) && !notification.read)
+        : []
+    seenNotifications.current = { userId: currentUser.id, ids }
+    if (!fresh.length || !document.hidden || !deviceNotificationsGranted()) return
+    const target = `${ROLE_HOME[currentUser.role] ?? '/app'}/notifications`
+    fresh.slice(0, 3).forEach((notification) => {
+      showDeviceNotification({
+        title: notification.title,
+        body: notification.message,
+        url: target,
+        tag: notification.id,
+      })
+    })
+  }, [state.notifications, currentUser])
 
   const signIn = useCallback(async (email, password) => {
     return repository.signIn(email, password)

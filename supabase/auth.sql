@@ -5,7 +5,7 @@
 -- checked inside campusta_sign_in(). Only that function is callable with the
 -- publishable key; a rejected attempt raises CAMPUSTA_INVALID_LOGIN.
 --
--- Safe to re-run: it recreates the function, resets the demo passwords below and
+-- Safe to re-run: it recreates the function, resets the password below and
 -- asks the API (PostgREST) to reload its schema cache so the function is visible.
 
 begin;
@@ -70,24 +70,12 @@ $$;
 revoke all on function public.campusta_sign_in(text, text) from public, anon, authenticated;
 grant execute on function public.campusta_sign_in(text, text) to anon, authenticated, service_role;
 
--- Demo passwords: every fictional account below uses the same password.
--- Change the literal in both places if you want a different one.
+-- Prototype password for the administrator account.
+-- Change the literal if you want a different one.
 insert into public.campusta_credentials (user_id, password_hash)
 select u.id, extensions.crypt('Campusta2026!', extensions.gen_salt('bf'))
 from public.campusta_users u
-where lower(u.email) in (
-  'alyssa.cordero@campusta.demo',
-  'maria.santos@campusta.demo',
-  'daniel.reyes@campusta.demo',
-  'joel.marquez@campusta.demo',
-  'kyle.navarro@campusta.demo',
-  'ana.villamor@campusta.demo',
-  'grace.lim@campusta.demo',
-  'ramon.delacruz@campusta.demo',
-  'berto.sanchez@campusta.demo',
-  'niko.aguilar@campusta.demo',
-  'lito.bautista@campusta.demo'
-)
+where lower(u.email) = 'alyssa.cordero@campusta.demo'
 on conflict (user_id) do update
   set password_hash = excluded.password_hash,
       updated_at = now();
@@ -97,7 +85,7 @@ commit;
 -- Tell PostgREST to reload its schema cache so the new function is callable.
 notify pgrst, 'reload schema';
 
--- Verification: expect 1 row with 11 credentials.
+-- Verification: expect 1 row with 1 credential.
 select
   p.proname as function_name,
   pg_get_function_identity_arguments(p.oid) as arguments,

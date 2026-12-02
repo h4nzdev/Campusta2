@@ -83,7 +83,7 @@ export function ReporterDashboard() {
               </span>
               <span>
                 <h3>Scan a location QR</h3>
-                <p>Scan, paste a link or use a sample code.</p>
+                <p>Scan a posted code, paste a link or choose a location.</p>
               </span>
               <ArrowRight size={18} className="qa-arrow" aria-hidden="true" />
             </Link>
@@ -161,19 +161,6 @@ export function ReporterDashboard() {
 
             <div className="stack-md">
               <Card>
-                <CardHeader title="Demo tip" />
-                <CardBody className="stack-sm">
-                  <p className="small muted">
-                    Switch to the Administrator demo role to review and assign your newest report,
-                    then to Service Personnel to resolve it. The timeline updates for every role.
-                  </p>
-                  <div className="callout">
-                    <Sparkles size={17} aria-hidden="true" />
-                    <span>Use the role switcher in the top bar at any time.</span>
-                  </div>
-                </CardBody>
-              </Card>
-              <Card>
                 <CardHeader title="Your latest report" />
                 <CardBody>
                   {myTickets[0] ? (
@@ -192,7 +179,7 @@ export function ReporterDashboard() {
                       </Link>
                     </div>
                   ) : (
-                    <p className="small muted">You have not submitted a report in this demo yet.</p>
+                    <p className="small muted">You have not submitted a report yet.</p>
                   )}
                 </CardBody>
               </Card>

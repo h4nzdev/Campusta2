@@ -9,8 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "vitest run",
-    "db:seed": "node --env-file=.env scripts/seed-demo.js"
+    "test": "vitest run"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

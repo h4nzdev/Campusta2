@@ -41,7 +41,7 @@ export function MyReports() {
     <div className="stack-md">
       <PageHeader
         title="My reports"
-        description="Every concern you submitted in this demo, newest first."
+        description="Every concern you submitted, newest first."
         actions={
           <Link to="/app/report" className="btn btn-primary">
             <PlusCircle size={17} aria-hidden="true" />

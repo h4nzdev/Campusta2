@@ -27,7 +27,7 @@ export function ReportDetail() {
         <EmptyState
           illustration={<NoResultsIllustration />}
           title="Report not found"
-          description="This demo ticket does not exist. It may have been removed by a data reset."
+          description="This ticket does not exist. It may have been removed."
           action={
             <Link to="/app/reports" className="btn btn-primary">
               Back to my reports
@@ -44,7 +44,7 @@ export function ReportDetail() {
         <EmptyState
           illustration={<NoResultsIllustration />}
           title="This report belongs to another reporter"
-          description="In this demo, reporters can only open their own tickets. Use the demo role switcher or open your own reports."
+          description="Reporters can only open their own tickets. Open one of your own reports instead."
           action={
             <Link to="/app/reports" className="btn btn-primary">
               Back to my reports

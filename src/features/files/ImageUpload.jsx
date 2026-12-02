@@ -45,7 +45,7 @@ export function ImageUpload({ value, onChange, label = 'Photo', hint, error, id 
           <p className="small">
             <strong>Choose an image</strong> from this device
           </p>
-          <p className="xs muted">PNG, JPG or WebP · up to 1 MB in this demo</p>
+          <p className="xs muted">PNG, JPG or WebP · up to 1 MB</p>
           <input
             ref={inputRef}
             id={id}

@@ -86,7 +86,8 @@ export function resolveLocationInput(raw, { origin, locations = [] }) {
   if (!location) {
     return { status: 'unknown', code, location: null, message: `No location matches “${code}”. Check the code and try again.` }
   }
-  if (location.active === false) {
+  // Only a location that is explicitly active can be scanned; a missing flag is not enough.
+  if (location.active !== true) {
     return {
       status: 'inactive',
       code,
