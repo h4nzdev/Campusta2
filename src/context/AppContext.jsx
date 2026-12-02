@@ -60,7 +60,8 @@ function ConnectedProvider({ children }) {
         ? mine.filter((notification) => !seen.ids.has(notification.id) && !notification.read)
         : []
     seenNotifications.current = { userId: currentUser.id, ids }
-    if (!fresh.length || !document.hidden || !deviceNotificationsGranted()) return
+    const awayFromApp = document.hidden || document.hasFocus?.() === false
+    if (!fresh.length || !awayFromApp || !deviceNotificationsGranted()) return
     const target = `${ROLE_HOME[currentUser.role] ?? '/app'}/notifications`
     fresh.slice(0, 3).forEach((notification) => {
       showDeviceNotification({

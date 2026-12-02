@@ -71,7 +71,7 @@ export function SettingsPage() {
             <CardBody>
               <RoleSwitcher />
               <p className="xs muted" style={{ marginTop: 10 }}>
-                Signing out clears the session in this browser tab. Your password is never stored by
+                Signing out clears the saved session on this device. Your password is never stored by
                 the app.
               </p>
             </CardBody>

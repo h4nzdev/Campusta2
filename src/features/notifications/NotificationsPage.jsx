@@ -8,11 +8,12 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { EmptyNotificationsIllustration } from '../../components/illustrations/Illustrations'
 import { ticketPathFor } from '../tickets/links'
-import { timeAgo } from '../../lib/format'
+import { ROLE_HOME, timeAgo } from '../../lib/format'
 import {
   deviceNotificationsPermission,
   deviceNotificationsSupported,
   requestDeviceNotifications,
+  showDeviceNotification,
 } from '../pwa/deviceNotifications'
 
 export function NotificationsPage() {
@@ -44,6 +45,19 @@ export function NotificationsPage() {
     }
   }
 
+  const sendTestAlert = async () => {
+    const shown = await showDeviceNotification({
+      title: 'CAMPUSTA test alert',
+      body: 'Device alerts are working on this browser.',
+      url: `${ROLE_HOME[currentUser.role] ?? '/app'}/notifications`,
+      tag: 'campusta-test',
+    })
+    notify(
+      shown ? 'Test alert sent.' : 'This browser could not show a system notification.',
+      shown ? 'success' : 'error',
+    )
+  }
+
   return (
     <div className="stack-md">
       <PageHeader
@@ -71,7 +85,12 @@ export function NotificationsPage() {
               </p>
             </div>
             {permission === 'granted' ? (
-              <span className="badge badge-soft badge-no-dot">Alerts on</span>
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <span className="badge badge-soft badge-no-dot">Alerts on</span>
+                <Button variant="secondary" size="sm" onClick={sendTestAlert}>
+                  Send test
+                </Button>
+              </div>
             ) : permission === 'denied' ? (
               <span className="xs muted">Blocked in your browser settings</span>
             ) : (

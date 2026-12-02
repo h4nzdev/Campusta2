@@ -9,8 +9,77 @@ import { getSupabase, supabaseConfigured } from './supabaseClient.js'
 
 const listeners = new Set()
 let state = null
-const sessionKey = 'campusta:v1:session'
-let userId = sessionStorage.getItem(sessionKey)
+
+// Persistent session: the signed-in user id is kept in localStorage with an expiry
+// so a phone does not ask for the password again every time the app is reopened.
+const SESSION_KEY = 'campusta:v1:session'
+const SESSION_DAYS = 30
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function storageAvailable(kind) {
+  try {
+    return typeof window !== 'undefined' && Boolean(window[kind])
+  } catch {
+    return false
+  }
+}
+
+function readSession() {
+  if (!storageAvailable('localStorage')) return null
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.userId) return null
+    if (!parsed.expiresAt || Date.parse(parsed.expiresAt) <= Date.now()) {
+      window.localStorage.removeItem(SESSION_KEY)
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function writeSession(nextUserId) {
+  if (!storageAvailable('localStorage')) return
+  const issuedAt = Date.now()
+  try {
+    window.localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        userId: nextUserId,
+        issuedAt: new Date(issuedAt).toISOString(),
+        expiresAt: new Date(issuedAt + SESSION_DAYS * DAY_MS).toISOString(),
+      }),
+    )
+  } catch {
+    // Storage full or blocked: the session simply stays for this page load.
+  }
+}
+
+function clearSession() {
+  try {
+    window.localStorage.removeItem(SESSION_KEY)
+    window.sessionStorage.removeItem(SESSION_KEY)
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+// Adopt a session left in sessionStorage by an earlier build, then drop it.
+function readInitialUserId() {
+  const stored = readSession()
+  if (stored) return stored.userId
+  if (!storageAvailable('sessionStorage')) return null
+  const legacy = window.sessionStorage.getItem(SESSION_KEY)
+  if (!legacy) return null
+  writeSession(legacy)
+  window.sessionStorage.removeItem(SESSION_KEY)
+  return legacy
+}
+
+let userId = readInitialUserId()
 const emit = () => listeners.forEach(fn=>fn())
 
 // Realtime sync: every client that saves broadcasts a ping on a public Supabase
@@ -49,6 +118,18 @@ function connectRealtime() {
   channel = next
 }
 
+// Realtime sockets are paused by mobile browsers in the background, so the app
+// also re-reads the state on a timer and whenever it comes back to the foreground.
+let pollTimer = null
+function startBackgroundSync() {
+  if (pollTimer || typeof window === 'undefined') return
+  pollTimer = window.setInterval(refreshFromRealtime, 60000)
+  const syncNow = () => refreshFromRealtime()
+  document.addEventListener('visibilitychange', syncNow)
+  window.addEventListener('focus', syncNow)
+  window.addEventListener('online', syncNow)
+}
+
 function announceStateChange() {
   channel?.send({ type: 'broadcast', event: 'state-changed', payload: { at: Date.now() } }).catch(() => {})
 }
@@ -59,13 +140,21 @@ export const repository = {
   async load(){
     state=await fetchCampusState()
     connectRealtime()
+    startBackgroundSync()
+    // Drop a session whose account no longer exists, and extend the expiry of a valid one.
+    if (userId && !state.users.some((user) => user.id === userId)) {
+      userId = null
+      clearSession()
+    } else if (userId) {
+      writeSession(userId)
+    }
     emit()
   },
   async signIn(email,password){
     const user=await signInWithPassword(email,password)
-    sessionStorage.setItem(sessionKey,user.id);userId=user.id;emit();return user
+    userId=user.id;writeSession(user.id);emit();return user
   },
-  async signOut(){sessionStorage.removeItem(sessionKey);userId=null;emit()},
+  async signOut(){clearSession();userId=null;emit()},
   requestCode:(email,name)=>requestRegistrationCode(email,name),
   register:(payload)=>registerAccount(payload),
 }

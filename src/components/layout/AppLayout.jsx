@@ -8,6 +8,7 @@ import { Avatar } from '../ui/Avatar'
 import { BrandMark } from '../illustrations/Illustrations'
 import { RouteFade } from './RouteFade'
 import { RoleSwitcher } from './RoleSwitcher'
+import { useAutoDeviceAlerts } from '../../features/pwa/useAutoDeviceAlerts'
 
 function NavList({ items, unreadCount, onNavigate }) {
   return (
@@ -85,6 +86,8 @@ export function AppLayout() {
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const role = currentUser?.role ?? 'student'
+  // Reporters are the ones who need ticket alerts on their phone.
+  useAutoDeviceAlerts(role === 'student' || role === 'faculty')
   const items = navForRole(role)
   const bottomItems = bottomNavForRole(role)
   const notificationsPath = `${ROLE_HOME[role]}/notifications`
