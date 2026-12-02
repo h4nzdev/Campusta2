@@ -228,8 +228,8 @@ export function Scan() {
                       setResult(null)
                     }}
                   >
-                    <item.icon size={15} aria-hidden="true" style={{ verticalAlign: -2, marginRight: 6 }} />
-                    {item.label}
+                    <item.icon size={15} aria-hidden="true" />
+                    <span>{item.label}</span>
                   </button>
                 ))}
               </div>

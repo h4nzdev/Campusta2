@@ -826,10 +826,19 @@
   padding: 4px;
   border-radius: var(--r-md);
   margin-bottom: var(--sp-4);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scan-tabs::-webkit-scrollbar {
+  display: none;
 }
 .scan-tab {
-  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 0 auto;
   min-height: 40px;
   border: 0;
   background: transparent;
@@ -839,6 +848,8 @@
   color: var(--muted);
   cursor: pointer;
   padding: 8px 10px;
+  white-space: nowrap;
+  text-align: center;
 }
 .scan-tab[aria-selected='true'] {
   background: var(--white);
@@ -1175,6 +1186,22 @@
   }
   .page-head {
     margin-bottom: var(--sp-4);
+  }
+  /* Keep the scan options on one line each instead of wrapping under the icon. */
+  .scan-tab {
+    font-size: 12px;
+    padding: 8px 4px;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .scan-tab {
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+  .scan-tab svg {
+    display: none;
   }
 }
 
