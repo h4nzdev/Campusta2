@@ -6,11 +6,11 @@ import { Button } from '../../components/ui/Button'
 import { BrandMark } from '../../components/illustrations/Illustrations'
 import { useInstallPrompt } from './useInstallPrompt'
 
-/** Reporter roles see the install invitation; staff accounts do not. */
+/** Visitors and reporters see the invitation; staff accounts do not. */
 const INSTALL_ROLES = new Set(['student', 'faculty'])
-const DISMISS_KEY = 'campusta:pwa:install-dismissed'
-const DISMISS_DAYS = 30
-const SHOW_DELAY_MS = 2200
+const DISMISS_KEY = 'campusta:pwa:install-dismissed:v2'
+const DISMISS_DAYS = 7
+const SHOW_DELAY_MS = 1500
 
 function dismissedRecently() {
   try {
@@ -36,17 +36,17 @@ export function InstallAppPrompt() {
   const { canPrompt, installed, isIos, promptInstall } = useInstallPrompt()
   const [open, setOpen] = useState(false)
 
-  const eligible = Boolean(currentUser && INSTALL_ROLES.has(currentUser.role))
-  const canInstall = canPrompt || isIos
+  // Someone who has not signed in yet is a prospective student, so they are invited too.
+  const eligible = !currentUser || INSTALL_ROLES.has(currentUser.role)
 
   useEffect(() => {
-    if (!eligible || installed || !canInstall || dismissedRecently()) {
+    if (!eligible || installed || dismissedRecently()) {
       setOpen(false)
       return undefined
     }
     const timer = window.setTimeout(() => setOpen(true), SHOW_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [eligible, installed, canInstall])
+  }, [eligible, installed])
 
   const close = () => {
     setOpen(false)
@@ -59,6 +59,7 @@ export function InstallAppPrompt() {
       setOpen(false)
       return
     }
+    if (outcome === 'unavailable') return
     close()
   }
 
@@ -96,7 +97,7 @@ export function InstallAppPrompt() {
             Install adds a CAMPUSTA icon to your home screen so you can scan a room QR code and file a
             concern in one tap. It is the same site — no extra download or storage cost.
           </p>
-        ) : (
+        ) : isIos ? (
           <div className="stack-sm">
             <p className="small" style={{ margin: 0 }}>
               On iPhone and iPad, Safari installs the app in two steps:
@@ -109,6 +110,22 @@ export function InstallAppPrompt() {
               <li>
                 <Smartphone size={14} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> Choose{' '}
                 <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
+              </li>
+            </ol>
+          </div>
+        ) : (
+          <div className="stack-sm">
+            <p className="small" style={{ margin: 0 }}>
+              Your browser installs CAMPUSTA from its own menu:
+            </p>
+            <ol className="small" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+              <li>
+                <Smartphone size={14} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> Open the{' '}
+                <strong>browser menu</strong> (⋮ or …).
+              </li>
+              <li>
+                Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. On desktop
+                Chrome or Edge, use the install icon in the address bar.
               </li>
             </ol>
           </div>

@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import {
+  getInstallPrompt,
+  promptInstall as runInstallPrompt,
+  subscribeInstallPrompt,
+} from './installPromptStore'
 
 export function isStandalone() {
   if (typeof window === 'undefined') return false
@@ -19,7 +24,7 @@ export function isIosSafari() {
 }
 
 export function useInstallPrompt() {
-  const [promptEvent, setPromptEvent] = useState(null)
+  const [promptEvent, setPromptEvent] = useState(() => getInstallPrompt())
   const [installed, setInstalled] = useState(isStandalone)
   const [ios, setIos] = useState(isIosSafari)
 
@@ -27,33 +32,21 @@ export function useInstallPrompt() {
     setIos(isIosSafari())
     setInstalled(isStandalone())
 
-    const onBeforeInstall = (event) => {
-      event.preventDefault()
-      setPromptEvent(event)
-    }
-    const onInstalled = () => {
-      setInstalled(true)
-      setPromptEvent(null)
-    }
+    const unsubscribe = subscribeInstallPrompt(setPromptEvent)
+    const onInstalled = () => setInstalled(true)
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      unsubscribe()
       window.removeEventListener('appinstalled', onInstalled)
     }
   }, [])
 
   const promptInstall = useCallback(async () => {
-    if (!promptEvent) return 'unavailable'
-    promptEvent.prompt()
-    try {
-      const choice = await promptEvent.userChoice
-      return choice?.outcome ?? 'dismissed'
-    } finally {
-      setPromptEvent(null)
-    }
-  }, [promptEvent])
+    const outcome = await runInstallPrompt()
+    if (outcome === 'accepted') setInstalled(true)
+    return outcome
+  }, [])
 
   return { canPrompt: Boolean(promptEvent), installed, isIos: ios, promptInstall }
 }
