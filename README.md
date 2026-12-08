@@ -8,6 +8,7 @@ In your Supabase project open **SQL Editor** and run these files, in order:
 2. `supabase/seed-users.sql` — the administrator account (id, name, role, email).
 3. `supabase/auth.sql` — the `campusta_credentials` table, the `campusta_sign_in()` function, and the administrator password.
 4. `supabase/registration.sql` — self-registration: the `@uspf.edu.ph` email rule, the verification-code table, and the `campusta_register_start()` / `campusta_register()` functions.
+5. `supabase/admin-accounts.sql` — administrator-only creation and password reset for maintenance (personnel) accounts: `campusta_admin_create_personnel()` / `campusta_admin_reset_password()`.
 
 Step 3 installs the `pgcrypto` extension it needs for bcrypt. It should finish with a small result table (`campusta_sign_in`, `p_email text, p_password text`, `credential_rows = 1`, `anon_can_execute = true`). If you instead get `Could not find the function public.campusta_sign_in(p_email, p_password) in the schema cache`, the file did not complete — scroll the SQL Editor output for the first red error, fix it, and run the whole file again.
 

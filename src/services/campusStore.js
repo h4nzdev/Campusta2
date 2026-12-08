@@ -139,6 +139,65 @@ export async function registerAccount({ email, code, password, profile }) {
   return data.user
 }
 
+const PERSONNEL_ERRORS = {
+  CAMPUSTA_NOT_ADMIN: 'Only an administrator can manage maintenance accounts.',
+  CAMPUSTA_USER_NOT_FOUND: 'That account no longer exists.',
+  CAMPUSTA_NOT_PERSONNEL: 'Only maintenance (personnel) accounts can be changed here.',
+  CAMPUSTA_NAME_REQUIRED: 'Enter the staff member\u2019s full name.',
+  CAMPUSTA_INVALID_EMAIL: 'Enter a valid email address.',
+  CAMPUSTA_EMAIL_TAKEN: 'An account already uses this email.',
+  CAMPUSTA_WEAK_PASSWORD: 'Use a password with at least 8 characters.',
+}
+
+function personnelError(error) {
+  const message = String(error?.message ?? '')
+  const known = Object.keys(PERSONNEL_ERRORS).find((code) => message.includes(code))
+  if (known) return new Error(PERSONNEL_ERRORS[known])
+  if (error?.code === 'PGRST202' || message.includes('schema cache')) {
+    return new Error(
+      'Maintenance accounts are not set up in Supabase yet. Run supabase/admin-accounts.sql in the SQL Editor.',
+    )
+  }
+  return new Error(`Supabase: ${message}`)
+}
+
+/** Administrator-only: creates a personnel login (user row + bcrypt password) in one call. */
+export async function createPersonnelAccount(adminId, { name, email, department, contact, password }) {
+  if (!adminId) throw new Error('Sign in as an administrator first.')
+  if (!name?.trim() || !email?.trim() || !department?.trim()) {
+    throw new Error('Name, email and department are required.')
+  }
+  if (!password || password.length < 8) throw new Error('Use a password with at least 8 characters.')
+
+  const { data, error } = await getSupabase().rpc('campusta_admin_create_personnel', {
+    p_admin_id: adminId,
+    p_name: name.trim(),
+    p_email: email.trim(),
+    p_password: password,
+    p_department: department.trim(),
+    p_contact: contact?.trim() ?? '',
+  })
+  if (error) throw personnelError(error)
+  if (!data?.user) throw new Error('The account could not be created.')
+  return data.user
+}
+
+/** Administrator-only: sets a new password for an existing personnel account. */
+export async function resetPersonnelPassword(adminId, userId, password) {
+  if (!adminId) throw new Error('Sign in as an administrator first.')
+  if (!userId) throw new Error('Choose a personnel account first.')
+  if (!password || password.length < 8) throw new Error('Use a password with at least 8 characters.')
+
+  const { data, error } = await getSupabase().rpc('campusta_admin_reset_password', {
+    p_admin_id: adminId,
+    p_user_id: userId,
+    p_password: password,
+  })
+  if (error) throw personnelError(error)
+  if (!data?.ok) throw new Error('The password could not be changed.')
+  return data
+}
+
 export async function submitCampusAction(name, actor, args) {
   const { state, revision } = await load()
   const response = await applyAction(name, actor, args, state)

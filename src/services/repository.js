@@ -1,7 +1,9 @@
 import {
+  createPersonnelAccount as createPersonnelAccountRpc,
   fetchCampusState,
   registerAccount,
   requestRegistrationCode,
+  resetPersonnelPassword as resetPersonnelPasswordRpc,
   signInWithPassword,
   submitCampusAction,
 } from './campusStore.js'
@@ -157,6 +159,17 @@ export const repository = {
   async signOut(){clearSession();userId=null;emit()},
   requestCode:(email,name)=>requestRegistrationCode(email,name),
   register:(payload)=>registerAccount(payload),
+  // Administrator-only account creation for maintenance staff.
+  async createPersonnelAccount(payload){
+    const user = await createPersonnelAccountRpc(userId, payload)
+    await refreshFromRealtime()
+    announceStateChange()
+    return user
+  },
+  async resetPersonnelPassword(personnelId, password){
+    const result = await resetPersonnelPasswordRpc(userId, personnelId, password)
+    return result
+  },
 }
 let queue = Promise.resolve()
 for(const name of ['submitReport','reviewTicket','assignTicket','returnForWork','closeTicket','updatePriority','startWork','addWorkNote','submitResolution','saveLocation','setLocationActive','deleteLocation','saveCategory','setCategoryActive','savePersonnel','markNotificationRead','markAllNotificationsRead','updateSettings']) {
