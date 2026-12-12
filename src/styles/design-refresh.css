@@ -695,6 +695,9 @@ a {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
+  .content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
   .hero-title {
     letter-spacing: -0.03em;
   }
