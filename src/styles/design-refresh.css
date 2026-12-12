@@ -958,3 +958,13 @@ a {
     display: none !important;
   }
 }
+
+.spin {
+  animation: campusta-spin 0.8s linear infinite;
+}
+
+@keyframes campusta-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

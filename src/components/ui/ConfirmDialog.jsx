@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react'
 import { Button } from './Button'
 import { Modal } from './Modal'
 
@@ -26,7 +27,8 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onCancel} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant={tone} onClick={onConfirm} disabled={busy}>
+          <Button variant={tone} onClick={onConfirm} disabled={busy} aria-busy={busy}>
+            {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
             {busy ? busyLabel : confirmLabel}
           </Button>
         </>

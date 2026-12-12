@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pencil, Plus, QrCode, Search, Trash2 } from 'lucide-react'
+import { Loader2, Pencil, Plus, QrCode, Search, Trash2 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SearchInput, Field, Input, Select, Textarea } from '../../components/ui/Field'
@@ -33,6 +33,8 @@ export function AdminLocations() {
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+  const anyBusy = busy || toggleBusy || deleteBusy
 
   const filtered = state.locations
     .filter((location) =>
@@ -112,9 +114,14 @@ export function AdminLocations() {
     if (!deleteTarget || deleteBusy) return
     const target = deleteTarget
     setDeleteBusy(true)
+    setDeleteError('')
     const outcome = await run(() => repo.deleteLocation(target.id), `${target.facilityName} deleted.`)
     setDeleteBusy(false)
-    if (outcome.ok) setDeleteTarget(null)
+    if (outcome.ok) {
+      setDeleteTarget(null)
+    } else {
+      setDeleteError(outcome.error?.message || 'Could not delete this location.')
+    }
   }
 
   return (
@@ -123,7 +130,7 @@ export function AdminLocations() {
         title="Locations & QR codes"
         description="Manage buildings, floors, rooms and facilities that can receive reports."
         actions={
-          <Button onClick={openCreate} disabled={busy || toggleBusy || deleteBusy}>
+          <Button onClick={openCreate} disabled={anyBusy}>
             <Plus size={17} aria-hidden="true" />
             Add location
           </Button>
@@ -204,7 +211,7 @@ export function AdminLocations() {
                               <QrCode size={15} aria-hidden="true" />
                               QR
                             </Link>
-                            <Button variant="ghost" size="sm" onClick={() => openEdit(location)}>
+                            <Button variant="ghost" size="sm" onClick={() => openEdit(location)} disabled={anyBusy}>
                               <Pencil size={15} aria-hidden="true" />
                               Edit
                             </Button>
@@ -212,17 +219,31 @@ export function AdminLocations() {
                               variant={location.active ? 'ghost' : 'secondary'}
                               size="sm"
                               onClick={() => setConfirmTarget(location)}
+                              disabled={anyBusy}
                             >
                               {location.active ? 'Deactivate' : 'Activate'}
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setDeleteTarget(location)}
+                              disabled={anyBusy}
+                              onClick={() => {
+                                setDeleteError('')
+                                setDeleteTarget(location)
+                              }}
                               aria-label={`Delete ${location.facilityName}`}
                             >
-                              <Trash2 size={15} aria-hidden="true" />
-                              Delete
+                              {deleteBusy && deleteTarget?.id === location.id ? (
+                                <>
+                                  <Loader2 size={15} className="spin" aria-hidden="true" />
+                                  Deleting…
+                                </>
+                              ) : (
+                                <>
+                                  <Trash2 size={15} aria-hidden="true" />
+                                  Delete
+                                </>
+                              )}
                             </Button>
                           </div>
                         </td>
@@ -260,19 +281,37 @@ export function AdminLocations() {
                       <QrCode size={15} aria-hidden="true" />
                       QR signage
                     </Link>
-                    <Button variant="ghost" size="sm" onClick={() => openEdit(location)}>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(location)} disabled={anyBusy}>
                       Edit
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setConfirmTarget(location)}
+                      disabled={anyBusy}
                     >
                       {location.active ? 'Deactivate' : 'Activate'}
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(location)}>
-                      <Trash2 size={15} aria-hidden="true" />
-                      Delete
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={anyBusy}
+                      onClick={() => {
+                        setDeleteError('')
+                        setDeleteTarget(location)
+                      }}
+                    >
+                      {deleteBusy && deleteTarget?.id === location.id ? (
+                        <>
+                          <Loader2 size={15} className="spin" aria-hidden="true" />
+                          Deleting…
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 size={15} aria-hidden="true" />
+                          Delete
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -323,7 +362,8 @@ export function AdminLocations() {
             <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={busy}>
               Cancel
             </Button>
-            <Button onClick={save} disabled={busy}>
+            <Button onClick={save} disabled={busy} aria-busy={busy}>
+              {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
               {busy ? (form.id ? 'Saving…' : 'Creating…') : form.id ? 'Save changes' : 'Create location'}
             </Button>
           </>
@@ -400,7 +440,10 @@ export function AdminLocations() {
         tone="danger"
         busy={deleteBusy}
         onConfirm={deleteLocation}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => {
+          setDeleteError('')
+          setDeleteTarget(null)
+        }}
       >
         {deleteTarget && ticketsFor(deleteTarget.id) > 0 ? (
           <div className="callout warning" role="alert">
@@ -413,6 +456,11 @@ export function AdminLocations() {
             you only want to stop new reports.
           </div>
         )}
+        {deleteError ? (
+          <div className="callout danger" role="alert" style={{ marginTop: 12 }}>
+            {deleteError}
+          </div>
+        ) : null}
       </ConfirmDialog>
     </div>
   )
