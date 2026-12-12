@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { ACCEPTED_IMAGE_TYPES, formatFileSize, readImageFile } from '../../lib/format'
+import { ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_MB, formatFileSize, readImageFile } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
 
 export function ImageUpload({ value, onChange, label = 'Photo', hint, error, id = 'image-upload' }) {
@@ -45,7 +45,7 @@ export function ImageUpload({ value, onChange, label = 'Photo', hint, error, id 
           <p className="small">
             <strong>Choose an image</strong> from this device
           </p>
-          <p className="xs muted">PNG, JPG or WebP · up to 1 MB</p>
+          <p className="xs muted">PNG, JPG or WebP · up to {MAX_UPLOAD_MB} MB</p>
           <input
             ref={inputRef}
             id={id}

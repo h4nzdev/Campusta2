@@ -108,3 +108,17 @@ it('persists the full reviewed, assigned, returned and verified repair with owne
     ),
   ).toBe(true)
 })
+
+it('enforces a 5 MB upload limit and formats MB sizes', async () => {
+  const { MAX_UPLOAD_MB, MAX_UPLOAD_BYTES, formatFileSize, readImageFile } = await import(
+    '../src/lib/format.js'
+  )
+  expect(MAX_UPLOAD_MB).toBe(5)
+  expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024)
+  expect(formatFileSize(512)).toBe('512 B')
+  expect(formatFileSize(256 * 1024)).toBe('256 KB')
+  expect(formatFileSize(2.5 * 1024 * 1024)).toBe('2.5 MB')
+  await expect(
+    readImageFile({ name: 'big.png', type: 'image/png', size: MAX_UPLOAD_BYTES + 1 }),
+  ).rejects.toThrow('Images must be 5 MB or smaller.')
+})

@@ -10,6 +10,7 @@ import { ImageUpload } from '../../features/files/ImageUpload'
 import { SuccessIllustration } from '../../components/illustrations/Illustrations'
 import { ticketPathFor } from '../../features/tickets/links'
 import { resolveLocationInput } from '../../features/qr/qr'
+import { MAX_UPLOAD_MB } from '../../lib/format'
 
 const MIN_TITLE = 8
 const MIN_DESCRIPTION = 20
@@ -290,7 +291,7 @@ export function ReportConcern() {
                     value={photo}
                     onChange={setPhoto}
                     label="Optional photo"
-                    hint="A photo helps administrators understand the concern. Maximum 1 MB."
+                    hint={`A photo helps administrators understand the concern. Maximum ${MAX_UPLOAD_MB} MB.`}
                   />
                 </div>
 

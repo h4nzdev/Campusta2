@@ -49,7 +49,8 @@ export function initials(name = '') {
     .toUpperCase()
 }
 
-export const MAX_UPLOAD_BYTES = 1024 * 1024 // 1 MB limit
+export const MAX_UPLOAD_MB = 5
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024 // 5 MB limit
 export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 /** Reads an image file into a data URL with type + size validation. */
@@ -64,7 +65,7 @@ export function readImageFile(file) {
       return
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      reject(new Error('Images must be 1 MB or smaller.'))
+      reject(new Error(`Images must be ${MAX_UPLOAD_MB} MB or smaller.`))
       return
     }
     const reader = new FileReader()
@@ -83,6 +84,7 @@ export function readImageFile(file) {
 export function formatFileSize(bytes) {
   if (!bytes) return ''
   if (bytes < 1024) return `${bytes} B`
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   return `${(bytes / 1024).toFixed(0)} KB`
 }
 

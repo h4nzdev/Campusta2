@@ -23,7 +23,7 @@ import {
   NoResultsIllustration,
   AllDoneIllustration,
 } from '../../components/illustrations/Illustrations'
-import { formatDateTime } from '../../lib/format'
+import { MAX_UPLOAD_MB, formatDateTime } from '../../lib/format'
 
 export function PersonnelTaskDetail() {
   const { id } = useParams()
@@ -248,7 +248,7 @@ export function PersonnelTaskDetail() {
                       onChange={setEvidence}
                       label="Completion photo"
                       error={errors.evidence}
-                      hint="Required. Show the completed work. Maximum 1 MB."
+                      hint={`Required. Show the completed work. Maximum ${MAX_UPLOAD_MB} MB.`}
                     />
                     <div className="row" style={{ justifyContent: 'flex-end' }}>
                       <Button type="submit" disabled={busy}>
