@@ -4,6 +4,7 @@ import { ArrowRight, Info, ShieldCheck } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { BrandMark, CampusHeroIllustration } from '../../components/illustrations/Illustrations'
 import { Button } from '../../components/ui/Button'
+import { PasswordInput } from '../../components/ui/Field'
 import { ROLE_HOME } from '../../lib/format'
 
 export function Login() {
@@ -74,10 +75,8 @@ export function Login() {
 
           <div className="field">
             <label htmlFor="login-password">Password</label>
-            <input
+            <PasswordInput
               id="login-password"
-              className="input"
-              type="password"
               name="password"
               autoComplete="current-password"
               placeholder="Your password"

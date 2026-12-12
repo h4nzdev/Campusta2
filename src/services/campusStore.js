@@ -37,8 +37,33 @@ const COMMANDS = new Set([
   'markAllNotificationsRead',
 ])
 
+// A request that never settles would leave the app on the loading screen forever,
+// so every load gives up after this long and reports an error with a retry button.
+const LOAD_TIMEOUT_MS = 12000
+
+function withTimeout(promise, ms, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
 async function load() {
-  const { data, error } = await getSupabase().rpc('campusta_load_state')
+  const client = getSupabase()
+  const { data, error } = await withTimeout(
+    client.rpc('campusta_load_state'),
+    LOAD_TIMEOUT_MS,
+    'The database did not answer in 12 seconds. Check your internet connection and that the Supabase project is running, then retry.',
+  )
   if (error) throw new Error(`Supabase: ${error.message}`)
   if (!data) throw new Error('Supabase returned no state. Run supabase/schema.sql first.')
   return data

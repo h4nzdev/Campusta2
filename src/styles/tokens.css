@@ -22,8 +22,9 @@
   --success-bg: #e6f6ef;
   --warning: #8a5a00;
   --warning-bg: #fff3d6;
-  --danger: #c0281f;
-  --danger-bg: #fdeceb;
+  --danger: #d70015;
+  --danger-bg: #ffecec;
+  --danger-ring: 0 0 0 4px rgba(215, 0, 21, 0.14);
   --info: #0a6cff;
   --info-bg: #eaf1ff;
   --neutral-bg: #f0f0f3;

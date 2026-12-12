@@ -298,8 +298,53 @@
   box-shadow: var(--ring);
 }
 .input[aria-invalid='true'],
-.textarea[aria-invalid='true'] {
+.input[aria-invalid='true']:hover,
+.select[aria-invalid='true'],
+.select[aria-invalid='true']:hover,
+.textarea[aria-invalid='true'],
+.textarea[aria-invalid='true']:hover {
   border-color: var(--danger);
+}
+.input[aria-invalid='true']:focus,
+.select[aria-invalid='true']:focus,
+.textarea[aria-invalid='true']:focus {
+  border-color: var(--danger);
+  box-shadow: var(--danger-ring);
+}
+
+/* Password field with a show/hide button. */
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-wrap .input {
+  flex: 1 1 auto;
+  padding-right: 46px;
+}
+.password-toggle {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.password-toggle:hover {
+  background: rgba(11, 18, 32, 0.06);
+  color: var(--ink);
+}
+.password-toggle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .textarea {
   min-height: 112px;
