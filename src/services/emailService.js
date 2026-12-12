@@ -33,6 +33,8 @@ export async function sendVerificationCode({ toEmail, toName, code, expiresIn = 
         to_name: toName || toEmail,
         passcode: code,
         expires_in: expiresIn,
+        title: 'Your CAMPUSTA verification code',
+        name: 'CAMPUSTA',
       },
       { publicKey },
     )

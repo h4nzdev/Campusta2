@@ -14,7 +14,16 @@ let toastSeq = 0
 export function AppProvider({ children }) {
   const [ready,setReady] = useState(false), [error,setError] = useState('')
   useEffect(()=>{let current=true; repository.load().then(()=>{if(current)setReady(true)}).catch(e=>{if(current)setError(e.message)});return ()=>{current=false}},[])
-  if(!ready) return <main className="card card-pad" role="status"><h1>CAMPUSTA</h1><p>{error || 'Connecting to campus maintenance…'}</p>{error && <button onClick={()=>window.location.reload()}>Retry connection</button>}</main>
+  if (!ready) {
+    if (!error) return null
+    return (
+      <main className="card card-pad" role="alert">
+        <h1>CAMPUSTA</h1>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>Retry connection</button>
+      </main>
+    )
+  }
   return <ConnectedProvider>{children}</ConnectedProvider>
 }
 function ConnectedProvider({ children }) {

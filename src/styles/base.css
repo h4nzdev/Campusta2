@@ -82,8 +82,8 @@ ol {
 }
 
 ::selection {
-  background: var(--pale-yellow);
-  color: var(--navy);
+  background: var(--blue);
+  color: var(--white);
 }
 
 .sr-only {

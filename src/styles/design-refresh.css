@@ -46,8 +46,8 @@ a {
 }
 
 ::selection {
-  background: rgba(10, 108, 255, 0.16);
-  color: var(--ink);
+  background: var(--blue);
+  color: var(--white);
 }
 
 /* ---------- Buttons ---------- */
