@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MapPin, Send } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Card, CardHeader, CardBody } from '../../components/ui/Card'
@@ -366,8 +366,8 @@ export function ReportConcern() {
                     <ArrowLeft size={16} aria-hidden="true" />
                     Edit details
                   </Button>
-                  <Button onClick={submit} size="lg" disabled={busy}>
-                    <Send size={17} aria-hidden="true" />
+                  <Button onClick={submit} size="lg" disabled={busy} aria-busy={busy}>
+                    {busy ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <Send size={17} aria-hidden="true" />}
                     {busy ? 'Submitting…' : 'Submit report'}
                   </Button>
                 </div>

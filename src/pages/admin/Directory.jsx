@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Phone, Video } from 'lucide-react'
+import { Loader2, Phone, Video } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useCall } from '../../features/calls/CallContext'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -30,6 +30,9 @@ export function Directory({ kind }) {
   const { call, onlineUsers, startCall } = useCall()
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [togglingId, setTogglingId] = useState('')
   const categories = kind === 'categories'
   const users = kind === 'users'
   const fields = categories ? categoryFields : staffFields
@@ -48,12 +51,28 @@ export function Directory({ kind }) {
 
   const save = async (event) => {
     event.preventDefault()
+    if (saving) return
     const creating = !categories && !draft?.id
+    setSaving(true)
+    setSaveError('')
     const result = await run(
       () => (categories ? repo.saveCategory(draft) : draft?.id ? repo.savePersonnel(draft) : repo.createPersonnelAccount(draft)),
       categories ? 'Record saved.' : creating ? 'Maintenance account created.' : 'Personnel updated.',
     )
-    if (result.ok) setDraft(null)
+    setSaving(false)
+    if (result.ok) {
+      setDraft(null)
+    } else {
+      setSaveError(result.error?.message || 'Request failed.')
+    }
+  }
+
+  const toggleCategory = async (category) => {
+    if (togglingId || saving) return
+    if (category.active && !window.confirm(`Deactivate ${category.name} for new reports?`)) return
+    setTogglingId(category.id)
+    await run(() => repo.setCategoryActive(category.id, !category.active), 'Category updated.')
+    setTogglingId('')
   }
 
   // Keep a custom department that already exists on the record selectable while editing.
@@ -76,7 +95,13 @@ export function Directory({ kind }) {
         description={description}
         actions={
           !users && (
-            <Button onClick={() => setDraft({})}>
+            <Button
+              disabled={saving || Boolean(togglingId)}
+              onClick={() => {
+                setSaveError('')
+                setDraft({})
+              }}
+            >
               {categories ? 'Add category' : 'Add personnel'}
             </Button>
           )
@@ -142,13 +167,15 @@ export function Directory({ kind }) {
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() =>
+                  disabled={saving || Boolean(togglingId)}
+                  onClick={() => {
+                    setSaveError('')
                     setDraft(
                       categories
                         ? { ...x }
                         : { id: x.id, name: x.name, email: x.email, department: x.courseOrDepartment, contact: x.contact },
                     )
-                  }
+                  }}
                 >
                   Edit
                 </Button>
@@ -157,13 +184,20 @@ export function Directory({ kind }) {
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => {
-                    if (!x.active || window.confirm(`Deactivate ${x.name} for new reports?`)) {
-                      run(() => repo.setCategoryActive(x.id, !x.active), 'Category updated.')
-                    }
-                  }}
+                  disabled={saving || Boolean(togglingId)}
+                  aria-busy={togglingId === x.id}
+                  onClick={() => toggleCategory(x)}
                 >
-                  {x.active ? 'Deactivate' : 'Activate'}
+                  {togglingId === x.id ? (
+                    <>
+                      <Loader2 size={14} className="spin" aria-hidden="true" />
+                      Updating…
+                    </>
+                  ) : x.active ? (
+                    'Deactivate'
+                  ) : (
+                    'Activate'
+                  )}
                 </Button>
               )}
             </div>
@@ -173,7 +207,7 @@ export function Directory({ kind }) {
         {!rows.length && <p>No records match your search.</p>}
       </div>
 
-      <Modal open={!!draft} title={modalTitle} onClose={() => setDraft(null)}>
+      <Modal open={!!draft} title={modalTitle} onClose={() => !saving && setDraft(null)}>
         {draft && (
           <form className="stack" onSubmit={save}>
             {Object.entries(fields).map(([key, label]) => (
@@ -182,8 +216,12 @@ export function Directory({ kind }) {
                   <Select
                     id={key}
                     required
+                    disabled={saving}
                     value={draft[key] ?? ''}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                    onChange={(event) => {
+                      setSaveError('')
+                      setDraft({ ...draft, [key]: event.target.value })
+                    }}
                   >
                     <option value="">Choose a department…</option>
                     {departments.map((department) => (
@@ -196,9 +234,13 @@ export function Directory({ kind }) {
                   <Input
                     id={key}
                     required={key !== 'contact'}
+                    disabled={saving}
                     type={key === 'email' ? 'email' : 'text'}
                     value={draft[key] ?? ''}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+                    onChange={(event) => {
+                      setSaveError('')
+                      setDraft({ ...draft, [key]: event.target.value })
+                    }}
                   />
                 )}
               </Field>
@@ -215,12 +257,16 @@ export function Directory({ kind }) {
                   <Input
                     id="password"
                     required
+                    disabled={saving}
                     type="text"
                     autoComplete="new-password"
                     minLength={8}
                     placeholder="e.g. Campus2026!"
                     value={draft.password ?? ''}
-                    onChange={(event) => setDraft({ ...draft, password: event.target.value })}
+                    onChange={(event) => {
+                      setSaveError('')
+                      setDraft({ ...draft, password: event.target.value })
+                    }}
                   />
                 </Field>
                 <p className="small muted">
@@ -230,11 +276,30 @@ export function Directory({ kind }) {
               </>
             )}
 
+            {saveError ? (
+              <div className="callout danger" role="alert">
+                {saveError}
+              </div>
+            ) : null}
+
             <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
-              <Button type="button" variant="secondary" onClick={() => setDraft(null)}>
+              <Button type="button" variant="secondary" onClick={() => setDraft(null)} disabled={saving}>
                 Cancel
               </Button>
-              <Button type="submit">{draft.id ? 'Save changes' : categories ? 'Add category' : 'Create account'}</Button>
+              <Button type="submit" disabled={saving} aria-busy={saving}>
+                {saving ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null}
+                {saving
+                  ? draft.id
+                    ? 'Saving…'
+                    : categories
+                      ? 'Adding…'
+                      : 'Creating…'
+                  : draft.id
+                    ? 'Save changes'
+                    : categories
+                      ? 'Add category'
+                      : 'Create account'}
+              </Button>
             </div>
           </form>
         )}

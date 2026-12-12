@@ -371,27 +371,28 @@ export function AdminLocations() {
       >
         <div className="form-grid">
           <Field label="Location code" htmlFor="loc-code" required className="span-2" hint="Example: USPF-LAB-201">
-            <Input readOnly={Boolean(form.id)} id="loc-code" value={form.code} onChange={update('code')} placeholder="USPF-LAB-201" />
+            <Input readOnly={Boolean(form.id)} disabled={busy} id="loc-code" value={form.code} onChange={update('code')} placeholder="USPF-LAB-201" />
           </Field>
           <Field label="Facility name" htmlFor="loc-name" required className="span-2">
             <Input
               id="loc-name"
+              disabled={busy}
               value={form.facilityName}
               onChange={update('facilityName')}
               placeholder="Demo Computer Laboratory 201"
             />
           </Field>
           <Field label="Building" htmlFor="loc-building" required>
-            <Input id="loc-building" value={form.building} onChange={update('building')} placeholder="Demo Main Building" />
+            <Input id="loc-building" disabled={busy} value={form.building} onChange={update('building')} placeholder="Demo Main Building" />
           </Field>
           <Field label="Floor" htmlFor="loc-floor" required>
-            <Input id="loc-floor" value={form.floor} onChange={update('floor')} placeholder="2nd Floor" />
+            <Input id="loc-floor" disabled={busy} value={form.floor} onChange={update('floor')} placeholder="2nd Floor" />
           </Field>
           <Field label="Room / area" htmlFor="loc-room" required className="span-2">
-            <Input id="loc-room" value={form.room} onChange={update('room')} placeholder="Room 201" />
+            <Input id="loc-room" disabled={busy} value={form.room} onChange={update('room')} placeholder="Room 201" />
           </Field>
           <Field label="Status" htmlFor="loc-active" className="span-2">
-            <Select disabled={Boolean(form.id)} id="loc-active" value={form.active ? 'active' : 'inactive'} onChange={(event) => update('active')({ target: { checked: event.target.value === 'active' } })}>
+            <Select disabled={Boolean(form.id) || busy} id="loc-active" value={form.active ? 'active' : 'inactive'} onChange={(event) => update('active')({ target: { checked: event.target.value === 'active' } })}>
               <option value="active">Active — can receive reports</option>
               <option value="inactive">Inactive — rejects new reports</option>
             </Select>
