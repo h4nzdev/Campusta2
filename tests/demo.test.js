@@ -122,3 +122,26 @@ it('enforces a 5 MB upload limit and formats MB sizes', async () => {
     readImageFile({ name: 'big.png', type: 'image/png', size: MAX_UPLOAD_BYTES + 1 }),
   ).rejects.toThrow('Images must be 5 MB or smaller.')
 })
+
+it('restricts WebRTC calls to admin <-> personnel and formats call duration', async () => {
+  const { canCallRole, getCallContacts, formatCallDuration } = await import(
+    '../src/features/calls/callRules.js'
+  )
+  expect(canCallRole('admin', 'personnel')).toBe(true)
+  expect(canCallRole('personnel', 'admin')).toBe(true)
+  expect(canCallRole('admin', 'student')).toBe(false)
+  expect(canCallRole('personnel', 'faculty')).toBe(false)
+  expect(canCallRole('student', 'admin')).toBe(false)
+
+  const users = [
+    { id: 'u-admin', role: 'admin', name: 'Admin' },
+    { id: 'u-p1', role: 'personnel', name: 'Staff 1' },
+    { id: 'u-s1', role: 'student', name: 'Student 1' },
+  ]
+  expect(getCallContacts(users, users[0]).map((u) => u.id)).toEqual(['u-p1'])
+  expect(getCallContacts(users, users[1]).map((u) => u.id)).toEqual(['u-admin'])
+  expect(getCallContacts(users, users[2])).toEqual([])
+
+  expect(formatCallDuration(0)).toBe('00:00')
+  expect(formatCallDuration(65)).toBe('01:05')
+})

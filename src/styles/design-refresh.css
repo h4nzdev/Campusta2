@@ -713,3 +713,248 @@ a {
     box-shadow: var(--shadow-md);
   }
 }
+
+/* ---------- WebRTC calling & live presence ---------- */
+.online-dot-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 2px solid var(--white);
+}
+
+.presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.presence-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.presence-pill.online {
+  background: #e6f6ec;
+  color: #166534;
+}
+
+.presence-pill.busy {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.presence-pill.offline {
+  background: var(--neutral-bg);
+  color: var(--muted);
+}
+
+.call-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(16, 36, 74, 0.68);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+}
+
+.call-card {
+  width: min(440px, 100%);
+  background: linear-gradient(160deg, #14366e 0%, #1d4fa0 100%);
+  color: var(--white);
+  border-radius: var(--r-xl);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.call-video-card {
+  width: min(680px, 100%);
+}
+
+.call-incoming {
+  background: var(--white);
+  color: var(--navy);
+  align-items: center;
+  text-align: center;
+  padding: var(--sp-6) var(--sp-5);
+}
+
+.call-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.call-ticket-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  font-size: var(--fs-xs);
+  color: #e9f1ff;
+}
+
+.call-audio-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.call-pulse-wrap {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px rgba(245, 197, 66, 0.22);
+}
+
+.call-video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #0d234a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.call-remote-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.call-local-video {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: min(140px, 32%);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-md);
+  background: #0b1b38;
+}
+
+.call-video-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+.call-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.call-ctrl {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 72px;
+  padding: 10px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.call-ctrl:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.call-ctrl.off {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+}
+
+.call-ctrl.end {
+  background: var(--danger);
+  border-color: transparent;
+  color: var(--white);
+}
+
+.call-ctrl.end:hover {
+  background: #93201a;
+}
+
+.call-mini {
+  position: fixed;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 110;
+  width: min(320px, calc(100vw - 32px));
+  background: linear-gradient(135deg, #14366e 0%, #1d4fa0 100%);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.call-mini-btn {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.call-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: var(--white);
+}
+
+.call-mini-end {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.call-mini-end:hover {
+  background: #93201a;
+  color: var(--white);
+}
+
+@media (max-width: 900px) {
+  .call-mini {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  .call-backdrop,
+  .call-mini {
+    display: none !important;
+  }
+}

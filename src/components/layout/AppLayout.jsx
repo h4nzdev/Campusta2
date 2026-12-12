@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, LogOut, Menu, Settings, X } from 'lucide-react'
+import { Bell, LogOut, Menu, Phone, Settings, X } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { bottomNavForRole, navForRole } from '../../features/auth/navConfig'
 import { ROLE_HOME, ROLE_LABELS } from '../../lib/format'
@@ -9,6 +9,8 @@ import { BrandMark } from '../illustrations/Illustrations'
 import { RouteFade } from './RouteFade'
 import { RoleSwitcher } from './RoleSwitcher'
 import { useAutoDeviceAlerts } from '../../features/pwa/useAutoDeviceAlerts'
+import { CallProvider, useCall } from '../../features/calls/CallContext'
+import { CallOverlay } from '../../features/calls/CallOverlay'
 
 function NavList({ items, unreadCount, onNavigate }) {
   return (
@@ -81,8 +83,9 @@ function SidebarContent({ role, items, unreadCount, currentUser, onNavigate }) {
   )
 }
 
-export function AppLayout() {
+function AppLayoutShell() {
   const { currentUser, unreadCount } = useApp()
+  const { canUseCalls, onlineUsers } = useCall()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const role = currentUser?.role ?? 'student'
@@ -91,6 +94,9 @@ export function AppLayout() {
   const items = navForRole(role)
   const bottomItems = bottomNavForRole(role)
   const notificationsPath = `${ROLE_HOME[role]}/notifications`
+  const onlinePeersCount = canUseCalls
+    ? Array.from(onlineUsers.values()).filter((p) => p.userId !== currentUser?.id).length
+    : 0
 
   useEffect(() => {
     setDrawerOpen(false)
@@ -144,6 +150,17 @@ export function AppLayout() {
             <div className="role-switcher-wrap">
               <RoleSwitcher />
             </div>
+            {canUseCalls ? (
+              <Link
+                to={`${ROLE_HOME[role]}/calls`}
+                className="btn btn-icon"
+                aria-label={`Calls${onlinePeersCount ? `, ${onlinePeersCount} online` : ''}`}
+                title="Voice & video calls"
+              >
+                <Phone size={18} />
+                {onlinePeersCount > 0 ? <span className="online-dot-badge" aria-hidden="true" /> : null}
+              </Link>
+            ) : null}
             <Link
               to={notificationsPath}
               className="btn btn-icon"
@@ -219,6 +236,15 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
+      <CallOverlay />
     </div>
+  )
+}
+
+export function AppLayout() {
+  return (
+    <CallProvider>
+      <AppLayoutShell />
+    </CallProvider>
   )
 }

@@ -8,12 +8,15 @@ import {
   CheckCircle2,
   ImageIcon,
   MapPin,
+  Phone,
   RotateCcw,
   UserPlus,
   UserRound,
+  Video,
   Wrench,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { useCall } from '../../features/calls/CallContext'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatusBadge, PriorityBadge } from '../../components/ui/Badge'
@@ -43,6 +46,7 @@ export function AdminTicketDetail() {
   } = useApp()
 
   const ticket = getTicket(id)
+  const { call, onlineUsers, startCall } = useCall()
   const [priority, setPriority] = useState(ticket?.priority ?? 'Medium')
   const [assignOpen, setAssignOpen] = useState(false)
   const [assigneeId, setAssigneeId] = useState('')
@@ -303,6 +307,31 @@ export function AdminTicketDetail() {
                 <UserPlus size={16} aria-hidden="true" />
                 {assignment ? 'Reassign ticket' : 'Assign personnel'}
               </Button>
+              {assignee ? (
+                <div className="row" style={{ gap: 8 }}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="grow"
+                    disabled={call.status !== 'idle' || !onlineUsers.has(assignee.id) || Boolean(onlineUsers.get(assignee.id)?.busy)}
+                    onClick={() => startCall(assignee, { mode: 'audio', ticket })}
+                    title={onlineUsers.has(assignee.id) ? `Voice call ${assignee.name}` : `${assignee.name} is offline`}
+                  >
+                    <Phone size={15} aria-hidden="true" />
+                    Call staff
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={call.status !== 'idle' || !onlineUsers.has(assignee.id) || Boolean(onlineUsers.get(assignee.id)?.busy)}
+                    onClick={() => startCall(assignee, { mode: 'video', ticket })}
+                    title={onlineUsers.has(assignee.id) ? `Video call ${assignee.name}` : `${assignee.name} is offline`}
+                    aria-label={`Video call ${assignee.name}`}
+                  >
+                    <Video size={15} aria-hidden="true" />
+                  </Button>
+                </div>
+              ) : null}
               {!canAssign ? (
                 <p className="xs muted">
                   Assignment is locked once work begins. The current step is {ticket.status}.

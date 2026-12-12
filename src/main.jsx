@@ -33,11 +33,12 @@ import {Directory} from './pages/admin/Directory'
 import {History} from './pages/admin/History'
 import {NotificationsPage} from './features/notifications/NotificationsPage'
 import {SettingsPage} from './features/settings/SettingsPage'
+import {CallsPage} from './features/calls/CallsPage'
 import './styles/index.css'
 const groups=[
  ['app',['student','faculty'],ReporterDashboard,{'report':ReportConcern,'reports':MyReports,'reports/:id':ReportDetail,scan:Scan}],
- ['personnel',['personnel'],PersonnelDashboard,{tasks:PersonnelTasks,'tasks/:id':PersonnelTaskDetail}],
- ['admin',['admin'],AdminDashboard,{tickets:AdminTickets,'tickets/:id':AdminTicketDetail,locations:AdminLocations,'locations/:id/qr':AdminLocationQR,reports:History}]
+ ['personnel',['personnel'],PersonnelDashboard,{tasks:PersonnelTasks,'tasks/:id':PersonnelTaskDetail,calls:CallsPage}],
+ ['admin',['admin'],AdminDashboard,{tickets:AdminTickets,'tickets/:id':AdminTicketDetail,locations:AdminLocations,'locations/:id/qr':AdminLocationQR,reports:History,calls:CallsPage}]
 ]
 function App(){const {pathname}=useLocation(); const {settings}=useApp();useEffect(()=>{document.documentElement.dataset.reduceMotion=String(!!settings.reducedMotion)},[settings.reducedMotion]);useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[pathname]);return <><Routes><Route element={<PublicLayout/>}><Route index element={<Landing/>}/>{Object.entries({'how-it-works':HowItWorks,help:Help,about:About,unauthorized:Unauthorized,'*':NotFound}).map(([path,Page])=><Route key={path} path={path} element={React.createElement(Page)}/>)}</Route><Route path="login" element={<Login/>}/><Route path="register" element={<Register/>}/>{groups.map(([base,roles,Dashboard,pages])=><Route key={base} path={base} element={<RequireRole roles={roles}><AppLayout/></RequireRole>}><Route index element={React.createElement(Dashboard)}/>{Object.entries({...pages,notifications:NotificationsPage,settings:SettingsPage}).map(([path,Page])=><Route key={path} path={path} element={React.createElement(Page)}/>)}{base==='admin'&&['categories','personnel','users'].map(kind=><Route key={kind} path={kind} element={<Directory key={kind} kind={kind}/>}/>)}</Route>)}</Routes><ToastRegion/><InstallAppPrompt/></>}
 registerServiceWorker()

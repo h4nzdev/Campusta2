@@ -5,12 +5,15 @@ import {
   ArrowLeft,
   CheckCircle2,
   MapPin,
+  Phone,
   Play,
   Send,
   StickyNote,
   UserRound,
+  Video,
 } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { useCall } from '../../features/calls/CallContext'
 import { Card, CardBody, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatusBadge, PriorityBadge } from '../../components/ui/Badge'
@@ -40,6 +43,7 @@ export function PersonnelTaskDetail() {
   } = useApp()
 
   const ticket = getTicket(id)
+  const { call, contacts: adminContacts, onlineUsers, startCall } = useCall()
   const [note, setNote] = useState('')
   const [resolutionNotes, setResolutionNotes] = useState('')
   const [evidence, setEvidence] = useState(null)
@@ -87,6 +91,14 @@ export function PersonnelTaskDetail() {
   const reportPhotos = attachmentsFor(ticket.id, 'report')
   const evidencePhotos = attachmentsFor(ticket.id, 'resolution')
   const isActive = ['Assigned', 'In Progress'].includes(ticket.status)
+  const preferredAdmin =
+    adminContacts.find((u) => u.id === assignment.assignedBy && onlineUsers.has(u.id)) ??
+    adminContacts.find((u) => onlineUsers.has(u.id)) ??
+    adminContacts.find((u) => u.id === assignment.assignedBy) ??
+    adminContacts[0] ??
+    null
+  const adminOnline = Boolean(preferredAdmin && onlineUsers.has(preferredAdmin.id))
+  const adminBusy = Boolean(preferredAdmin && onlineUsers.get(preferredAdmin.id)?.busy)
 
   const startWork = async () => {
     setBusy(true)
@@ -363,6 +375,42 @@ export function PersonnelTaskDetail() {
               </dl>
             </CardBody>
           </Card>
+
+          {preferredAdmin ? (
+            <Card>
+              <CardHeader title="Contact administrator" />
+              <CardBody className="stack-sm">
+                <div className="row-between">
+                  <span className="small strong">{preferredAdmin.name}</span>
+                  <span className={`presence-pill ${adminBusy ? 'busy' : adminOnline ? 'online' : 'offline'}`}>
+                    <span className="presence-dot" aria-hidden="true" />
+                    {adminBusy ? 'In a call' : adminOnline ? 'Online' : 'Offline'}
+                  </span>
+                </div>
+                <div className="row" style={{ gap: 8 }}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="grow"
+                    disabled={call.status !== 'idle' || !adminOnline || adminBusy}
+                    onClick={() => startCall(preferredAdmin, { mode: 'audio', ticket })}
+                  >
+                    <Phone size={15} aria-hidden="true" />
+                    Voice call
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={call.status !== 'idle' || !adminOnline || adminBusy}
+                    onClick={() => startCall(preferredAdmin, { mode: 'video', ticket })}
+                    aria-label={`Video call ${preferredAdmin.name}`}
+                  >
+                    <Video size={15} aria-hidden="true" />
+                  </Button>
+                </div>
+              </CardBody>
+            </Card>
+          ) : null}
 
           {isActive ? (
             <div className="callout warning">

@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Phone, Video } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { useCall } from '../../features/calls/CallContext'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Modal } from '../../components/ui/Modal'
 import { Field, Input, SearchInput, Select } from '../../components/ui/Field'
@@ -25,6 +27,7 @@ const staffFields = { name: 'Full name', email: 'Login email', department: 'Depa
 
 export function Directory({ kind }) {
   const { state, repo, run } = useApp()
+  const { call, onlineUsers, startCall } = useCall()
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState(null)
   const categories = kind === 'categories'
@@ -81,10 +84,22 @@ export function Directory({ kind }) {
       />
       <SearchInput value={search} onChange={setSearch} placeholder={`Search ${title.toLowerCase()}`} />
       <div className="card card-pad stack-md">
-        {rows.map((x) => (
-          <div className="row-between" key={x.id}>
+        {rows.map((x) => {
+          const presence = !categories && !users ? onlineUsers.get(x.id) : null
+          const online = Boolean(presence)
+          const busy = Boolean(presence?.busy)
+          return (
+          <div className="row-between" key={x.id} style={{ gap: 8, flexWrap: 'wrap' }}>
             <div className="grow">
-              <h3>{x.name}</h3>
+              <div className="row" style={{ gap: 8 }}>
+                <h3>{x.name}</h3>
+                {!categories && !users ? (
+                  <span className={`presence-pill ${busy ? 'busy' : online ? 'online' : 'offline'}`}>
+                    <span className="presence-dot" aria-hidden="true" />
+                    {busy ? 'In a call' : online ? 'Online' : 'Offline'}
+                  </span>
+                ) : null}
+              </div>
               <p className="small muted">
                 {categories
                   ? `${x.responsibleDepartment} · ${x.active ? 'Active' : 'Inactive'}`
@@ -98,36 +113,63 @@ export function Directory({ kind }) {
                     : `${state.assignments.filter((a) => a.active && a.personnelId === x.id).length} active assignments · ${x.email}`}
               </p>
             </div>
-            {!users && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  setDraft(
-                    categories
-                      ? { ...x }
-                      : { id: x.id, name: x.name, email: x.email, department: x.courseOrDepartment, contact: x.contact },
-                  )
-                }
-              >
-                Edit
-              </Button>
-            )}
-            {categories && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  if (!x.active || window.confirm(`Deactivate ${x.name} for new reports?`)) {
-                    run(() => repo.setCategoryActive(x.id, !x.active), 'Category updated.')
+            <div className="row" style={{ gap: 8 }}>
+              {!categories && !users && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={call.status !== 'idle' || busy || !online}
+                    onClick={() => startCall(x, { mode: 'audio' })}
+                    title={!online ? `${x.name} is offline` : `Voice call ${x.name}`}
+                  >
+                    <Phone size={14} aria-hidden="true" />
+                    Call
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={call.status !== 'idle' || busy || !online}
+                    onClick={() => startCall(x, { mode: 'video' })}
+                    title={!online ? `${x.name} is offline` : `Video call ${x.name}`}
+                  >
+                    <Video size={14} aria-hidden="true" />
+                    Video
+                  </Button>
+                </>
+              )}
+              {!users && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setDraft(
+                      categories
+                        ? { ...x }
+                        : { id: x.id, name: x.name, email: x.email, department: x.courseOrDepartment, contact: x.contact },
+                    )
                   }
-                }}
-              >
-                {x.active ? 'Deactivate' : 'Activate'}
-              </Button>
-            )}
+                >
+                  Edit
+                </Button>
+              )}
+              {categories && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    if (!x.active || window.confirm(`Deactivate ${x.name} for new reports?`)) {
+                      run(() => repo.setCategoryActive(x.id, !x.active), 'Category updated.')
+                    }
+                  }}
+                >
+                  {x.active ? 'Deactivate' : 'Activate'}
+                </Button>
+              )}
+            </div>
           </div>
-        ))}
+          )
+        })}
         {!rows.length && <p>No records match your search.</p>}
       </div>
 
