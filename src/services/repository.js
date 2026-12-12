@@ -88,15 +88,19 @@ const emit = () => listeners.forEach(fn=>fn())
 // channel, and the other clients reload the state so notifications and counts
 // update without a manual refresh.
 const CHANNEL_NAME = 'campusta:state'
+const BACKGROUND_SYNC_MIN_MS = 10000
 let channel = null
 let refreshTimer = null
 let refreshInFlight = false
+let lastSyncedAt = 0
 
-async function refreshFromRealtime() {
+async function refreshFromRealtime(force = false) {
   if (refreshInFlight) return
+  if (!force && Date.now() - lastSyncedAt < BACKGROUND_SYNC_MIN_MS) return
   refreshInFlight = true
   try {
     state = await fetchCampusState()
+    lastSyncedAt = Date.now()
     emit()
   } catch {
     // Keep the last known state; the next realtime ping or reload will retry.
@@ -113,7 +117,7 @@ function connectRealtime() {
     if (refreshTimer) return
     refreshTimer = setTimeout(() => {
       refreshTimer = null
-      refreshFromRealtime()
+      refreshFromRealtime(true)
     }, 250)
   })
   next.subscribe()
@@ -121,15 +125,18 @@ function connectRealtime() {
 }
 
 // Realtime sockets are paused by mobile browsers in the background, so the app
-// also re-reads the state on a timer and whenever it comes back to the foreground.
+// also re-reads the state on a timer and whenever it returns to the foreground.
 let pollTimer = null
 function startBackgroundSync() {
   if (pollTimer || typeof window === 'undefined') return
-  pollTimer = window.setInterval(refreshFromRealtime, 60000)
-  const syncNow = () => refreshFromRealtime()
-  document.addEventListener('visibilitychange', syncNow)
-  window.addEventListener('focus', syncNow)
-  window.addEventListener('online', syncNow)
+  pollTimer = window.setInterval(() => refreshFromRealtime(false), 60000)
+  const syncOnForeground = () => {
+    if (document.visibilityState && document.visibilityState !== 'visible') return
+    refreshFromRealtime(false)
+  }
+  document.addEventListener('visibilitychange', syncOnForeground)
+  window.addEventListener('focus', syncOnForeground)
+  window.addEventListener('online', () => refreshFromRealtime(true))
 }
 
 function announceStateChange() {
@@ -141,6 +148,7 @@ export const repository = {
   getState:()=>state, getSessionUserId:()=>userId,
   async load(){
     state=await fetchCampusState()
+    lastSyncedAt = Date.now()
     connectRealtime()
     startBackgroundSync()
     // Drop a session whose account no longer exists, and extend the expiry of a valid one.
@@ -162,7 +170,7 @@ export const repository = {
   // Administrator-only account creation for maintenance staff.
   async createPersonnelAccount(payload){
     const user = await createPersonnelAccountRpc(userId, payload)
-    await refreshFromRealtime()
+    await refreshFromRealtime(true)
     announceStateChange()
     return user
   },
@@ -177,7 +185,7 @@ for(const name of ['submitReport','reviewTicket','assignTicket','returnForWork',
     const actor=userId
     const action=queue.then(async()=>{
       const data=await submitCampusAction(name,actor,args)
-      state=data.state; emit(); announceStateChange(); return data.result
+      state=data.state; lastSyncedAt = Date.now(); emit(); announceStateChange(); return data.result
     })
     queue=action.catch(()=>{});return action
   }

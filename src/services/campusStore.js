@@ -38,8 +38,9 @@ const COMMANDS = new Set([
 ])
 
 // A request that never settles would leave the app on the loading screen forever,
-// so every load gives up after this long and reports an error with a retry button.
-const LOAD_TIMEOUT_MS = 12000
+// so loads and saves abort cleanly after this timeout and report a retryable error.
+const LOAD_TIMEOUT_MS = 30000
+const SAVE_TIMEOUT_MS = 30000
 
 function withTimeout(promise, ms, message) {
   return new Promise((resolve, reject) => {
@@ -62,9 +63,16 @@ async function load() {
   const { data, error } = await withTimeout(
     client.rpc('campusta_load_state'),
     LOAD_TIMEOUT_MS,
-    'The database did not answer in 12 seconds. Check your internet connection and that the Supabase project is running, then retry.',
+    'The database did not answer in 30 seconds. Check your internet connection or run supabase/fix-performance.sql, then retry.',
   )
-  if (error) throw new Error(`Supabase: ${error.message}`)
+  if (error) {
+    const timedOut = error.code === '57014' || error.message?.includes('statement timeout')
+    throw new Error(
+      timedOut
+        ? 'The database timed out while loading state. Run supabase/fix-performance.sql in the SQL Editor, then retry.'
+        : `Supabase: ${error.message}`,
+    )
+  }
   if (!data) throw new Error('Supabase returned no state. Run supabase/schema.sql first.')
   return data
 }
@@ -226,19 +234,29 @@ export async function resetPersonnelPassword(adminId, userId, password) {
 export async function submitCampusAction(name, actor, args) {
   const { state, revision } = await load()
   const response = await applyAction(name, actor, args, state)
-  const { error } = await getSupabase().rpc('campusta_save_state', {
-    p_state: response.state,
-    p_expected_revision: revision,
-  })
+  const { error } = await withTimeout(
+    getSupabase().rpc('campusta_save_state', {
+      p_state: response.state,
+      p_expected_revision: revision,
+    }),
+    SAVE_TIMEOUT_MS,
+    'Saving to the database timed out after 30 seconds. Please try again.',
+  )
   if (error) {
     const conflict = error.message?.includes('CAMPUSTA_CONFLICT') || error.code === 'P0001'
     const staleFunction = error.message?.includes('DELETE requires a WHERE clause')
+    const statementTimeout =
+      error.code === '57014' ||
+      error.message?.includes('statement timeout') ||
+      error.message?.includes('canceling statement')
     throw new Error(
       conflict
         ? 'Another reviewer changed the data. Refresh and try again.'
         : staleFunction
           ? 'The database still has the old save function. Run supabase/fix-save-state.sql in the Supabase SQL Editor, then try again.'
-          : `Supabase: ${error.message}`,
+          : statementTimeout
+            ? 'The database save timed out due to large attachments. Run supabase/fix-performance.sql in the Supabase SQL Editor, then try again.'
+            : `Supabase: ${error.message}`,
     )
   }
   return response

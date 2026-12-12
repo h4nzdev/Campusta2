@@ -29,6 +29,8 @@ export function AdminLocations() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [toggleBusy, setToggleBusy] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
 
@@ -95,20 +97,24 @@ export function AdminLocations() {
   }
 
   const toggleActive = async () => {
-    if (!confirmTarget) return
+    if (!confirmTarget || toggleBusy) return
     const target = confirmTarget
-    setConfirmTarget(null)
-    await run(
+    setToggleBusy(true)
+    const outcome = await run(
       () => repo.setLocationActive(target.id, !target.active),
       target.active ? `${target.facilityName} deactivated.` : `${target.facilityName} activated.`,
     )
+    setToggleBusy(false)
+    if (outcome.ok) setConfirmTarget(null)
   }
 
   const deleteLocation = async () => {
-    if (!deleteTarget) return
+    if (!deleteTarget || deleteBusy) return
     const target = deleteTarget
-    setDeleteTarget(null)
-    await run(() => repo.deleteLocation(target.id), `${target.facilityName} deleted.`)
+    setDeleteBusy(true)
+    const outcome = await run(() => repo.deleteLocation(target.id), `${target.facilityName} deleted.`)
+    setDeleteBusy(false)
+    if (outcome.ok) setDeleteTarget(null)
   }
 
   return (
@@ -117,7 +123,7 @@ export function AdminLocations() {
         title="Locations & QR codes"
         description="Manage buildings, floors, rooms and facilities that can receive reports."
         actions={
-          <Button onClick={openCreate}>
+          <Button onClick={openCreate} disabled={busy || toggleBusy || deleteBusy}>
             <Plus size={17} aria-hidden="true" />
             Add location
           </Button>
@@ -318,7 +324,7 @@ export function AdminLocations() {
               Cancel
             </Button>
             <Button onClick={save} disabled={busy}>
-              {busy ? 'Saving…' : form.id ? 'Save changes' : 'Create location'}
+              {busy ? (form.id ? 'Saving…' : 'Creating…') : form.id ? 'Save changes' : 'Create location'}
             </Button>
           </>
         }
@@ -371,7 +377,9 @@ export function AdminLocations() {
             : 'The location will accept new reports again.'
         }
         confirmLabel={confirmTarget?.active ? 'Deactivate' : 'Activate'}
+        busyLabel={confirmTarget?.active ? 'Deactivating…' : 'Activating…'}
         tone={confirmTarget?.active ? 'danger' : 'primary'}
+        busy={toggleBusy}
         onConfirm={toggleActive}
         onCancel={() => setConfirmTarget(null)}
       >
@@ -388,7 +396,9 @@ export function AdminLocations() {
         title={`Delete ${deleteTarget?.facilityName}?`}
         description="The location and its QR link are removed permanently. This cannot be undone."
         confirmLabel="Delete location"
+        busyLabel="Deleting…"
         tone="danger"
+        busy={deleteBusy}
         onConfirm={deleteLocation}
         onCancel={() => setDeleteTarget(null)}
       >
