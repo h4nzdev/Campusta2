@@ -283,7 +283,7 @@ a {
 
 /* ---------- Authenticated shell ---------- */
 .sidebar {
-  background: linear-gradient(180deg, #0b1220 0%, #101a2e 100%);
+  background: linear-gradient(180deg, #14366e 0%, #1b468c 100%);
 }
 
 .sidebar-brand {
@@ -628,8 +628,14 @@ a {
   padding: clamp(32px, 5vw, 64px);
   background:
     radial-gradient(640px 320px at 84% -10%, rgba(10, 108, 255, 0.55), transparent 62%),
-    linear-gradient(135deg, #0b1220 0%, #16233c 100%);
+    linear-gradient(135deg, #14366e 0%, #1d4fa0 100%);
   box-shadow: var(--shadow-md);
+}
+
+.auth-aside {
+  background:
+    radial-gradient(640px 360px at 85% 0%, rgba(10, 108, 255, 0.42), transparent 62%),
+    linear-gradient(145deg, #14366e 0%, #1d4fa0 100%);
 }
 
 .cta-band h2 {
